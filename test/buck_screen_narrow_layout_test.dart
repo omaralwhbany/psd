@@ -25,8 +25,9 @@ Future<void> _pumpNarrowBuck(WidgetTester tester, Locale locale) async {
 }
 
 void main() {
-  testWidgets('Buck narrow Arabic layout remains RTL without overflow',
-      (tester) async {
+  testWidgets('Buck narrow Arabic layout remains RTL without overflow', (
+    tester,
+  ) async {
     await _pumpNarrowBuck(tester, const Locale('ar'));
 
     expect(

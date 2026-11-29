@@ -4,31 +4,16 @@ import 'package:psd/topologies/buck/buck_schematic.dart';
 
 void main() {
   test('Buck schematic follows the original non-synchronous power path', () {
-    expect(
-      BuckSchematic.inputCapacitorX,
-      lessThan(BuckSchematic.mosfetLeftX),
-    );
-    expect(
-      BuckSchematic.mosfetRightX,
-      lessThan(BuckSchematic.switchNodeX),
-    );
+    expect(BuckSchematic.inputCapacitorX, lessThan(BuckSchematic.mosfetLeftX));
+    expect(BuckSchematic.mosfetRightX, lessThan(BuckSchematic.switchNodeX));
     expect(BuckSchematic.diodeConnectionX, BuckSchematic.switchNodeX);
-    expect(
-      BuckSchematic.switchNodeX,
-      lessThan(BuckSchematic.inductorStartX),
-    );
-    expect(
-      BuckSchematic.inductorStartX,
-      lessThan(BuckSchematic.inductorEndX),
-    );
+    expect(BuckSchematic.switchNodeX, lessThan(BuckSchematic.inductorStartX));
+    expect(BuckSchematic.inductorStartX, lessThan(BuckSchematic.inductorEndX));
     expect(
       BuckSchematic.inductorEndX,
       lessThan(BuckSchematic.outputCapacitorX),
     );
-    expect(
-      BuckSchematic.outputCapacitorX,
-      lessThan(BuckSchematic.railRightX),
-    );
+    expect(BuckSchematic.outputCapacitorX, lessThan(BuckSchematic.railRightX));
     expect(
       BuckSchematic.diodeCathodeBarY,
       lessThan(BuckSchematic.diodeTriangleApexY),
@@ -37,10 +22,7 @@ void main() {
       BuckSchematic.diodeTriangleApexY,
       lessThan(BuckSchematic.diodeAnodeBaseY),
     );
-    expect(
-      BuckSchematic.diodeAnodeBaseY,
-      lessThan(BuckSchematic.railBottomY),
-    );
+    expect(BuckSchematic.diodeAnodeBaseY, lessThan(BuckSchematic.railBottomY));
   });
 
   testWidgets('Buck schematic fits narrow and wide layouts without clipping', (
@@ -62,14 +44,13 @@ void main() {
       final fitted = tester.widget<FittedBox>(find.byType(FittedBox));
       expect(fitted.fit, BoxFit.contain);
       expect(
-        tester.getSize(find.descendant(
-          of: find.byType(BuckSchematic),
-          matching: find.byType(CustomPaint),
-        )),
-        const Size(
-          BuckSchematic.designWidth,
-          BuckSchematic.designHeight,
+        tester.getSize(
+          find.descendant(
+            of: find.byType(BuckSchematic),
+            matching: find.byType(CustomPaint),
+          ),
         ),
+        const Size(BuckSchematic.designWidth, BuckSchematic.designHeight),
       );
     }
   });

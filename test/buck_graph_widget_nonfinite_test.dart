@@ -79,16 +79,8 @@ void main() {
           laterTimeNaN: true,
           laterValue: double.infinity,
         ),
-        makeDevice(
-          id: 'mosfet',
-          title: 'MOSFET Q1',
-          firstTimeNaN: true,
-        ),
-        makeDevice(
-          id: 'inductor',
-          title: 'Inductor L1',
-          firstValueNaN: true,
-        ),
+        makeDevice(id: 'mosfet', title: 'MOSFET Q1', firstTimeNaN: true),
+        makeDevice(id: 'inductor', title: 'Inductor L1', firstValueNaN: true),
         makeDevice(
           id: 'diode',
           title: 'Freewheel diode D1',

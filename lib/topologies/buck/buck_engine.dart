@@ -121,10 +121,14 @@ class BuckEngine {
     final vin = input.operatingInputVoltage ?? input.inputVoltageMin;
     // Buck.java interpolates between the two endpoints even when their order
     // is invalid; the range error is reported after calculating at that Vin.
-    final operatingVoltageMin =
-        math.min(input.inputVoltageMin, input.inputVoltageMax);
-    final operatingVoltageMax =
-        math.max(input.inputVoltageMin, input.inputVoltageMax);
+    final operatingVoltageMin = math.min(
+      input.inputVoltageMin,
+      input.inputVoltageMax,
+    );
+    final operatingVoltageMax = math.max(
+      input.inputVoltageMin,
+      input.inputVoltageMax,
+    );
     if (!vin.isFinite ||
         vin < operatingVoltageMin ||
         vin > operatingVoltageMax) {
@@ -141,9 +145,7 @@ class BuckEngine {
         'Selected inductance must be greater than zero.',
       );
     } else if (selected != null && !(selected <= 0.0022)) {
-      postCalculationErrors.add(
-        'Selected inductance must not exceed 2200 µH.',
-      );
+      postCalculationErrors.add('Selected inductance must not exceed 2200 µH.');
     }
     if (errors.isNotEmpty) {
       return CalculationResult(
@@ -160,7 +162,8 @@ class BuckEngine {
     // of rated dIout. The rated current still defines Lmin and the ripple target.
     final ratedOutputCurrent = input.outputCurrent;
     final minimumLoadCurrent = 0.01 * ratedOutputCurrent;
-    final iout = input.operatingLoadPercent /
+    final iout =
+        input.operatingLoadPercent /
             100.0 *
             (ratedOutputCurrent - minimumLoadCurrent) +
         minimumLoadCurrent;
@@ -169,7 +172,8 @@ class BuckEngine {
     final vinDesign = input.inputVoltageMax;
 
     // Matches PSD Buck.calcMinInductance(): design at maximum input voltage.
-    final minimumInductance = (1 / fs) *
+    final minimumInductance =
+        (1 / fs) *
         (vinDesign - vo) *
         ((vo + vf) / (vinDesign + vf)) *
         (1 / rippleTarget);
@@ -249,7 +253,8 @@ class BuckEngine {
     } else {
       // Exact closed-form DCM timing used by PSD Buck.onofftimes().
       ton = math.sqrt(
-          2 * iout * inductance * ((vo + vf) / (fs * (vin - vo) * (vin + vf))));
+        2 * iout * inductance * ((vo + vf) / (fs * (vin - vo) * (vin + vf))),
+      );
       toff = ton * ((vin + vf) / (vo + vf)) - ton;
       tidle = period - ton - toff;
       // Buck.java does not reject non-finite DCM times here. It continues
@@ -278,25 +283,29 @@ class BuckEngine {
     final onIntegralFraction = ton / integrationPeriod;
     final offIntegralFraction = toff / integrationPeriod;
     final activeIntegralFraction = (ton + toff) / integrationPeriod;
-    final deviceCurrentIntegral = peak * minimum +
+    final deviceCurrentIntegral =
+        peak * minimum +
         0.3333333333333333 * ((peak - minimum) * (peak - minimum));
     final inductorCurrentIntegral =
         peak * minimum + (peak - minimum) * (peak - minimum) / 3.0;
 
     // Preserve Buck.java actualValues() operation order for average/RMS values.
-    final fetAverage =
-        isCcm ? (minimum + peak) / 2.0 * ton * fs : peak / 2.0 * ton * fs;
+    final fetAverage = isCcm
+        ? (minimum + peak) / 2.0 * ton * fs
+        : peak / 2.0 * ton * fs;
     final fetRms = isCcm
         ? math.sqrt(onIntegralFraction * deviceCurrentIntegral)
         : peak * math.sqrt(onIntegralFraction * 0.3333333333333333);
-    final diodeAverage =
-        isCcm ? (minimum + peak) / 2.0 * toff * fs : peak / 2.0 * toff * fs;
+    final diodeAverage = isCcm
+        ? (minimum + peak) / 2.0 * toff * fs
+        : peak / 2.0 * toff * fs;
     final diodeRms = isCcm
         ? math.sqrt(offIntegralFraction * deviceCurrentIntegral)
         : peak * math.sqrt(offIntegralFraction * 0.3333333333333333);
 
-    final inductorAverage =
-        isCcm ? (minimum + peak) / 2.0 : peak / 2.0 * (ton + toff) * fs;
+    final inductorAverage = isCcm
+        ? (minimum + peak) / 2.0
+        : peak / 2.0 * (ton + toff) * fs;
     final inductorRms = isCcm
         ? math.sqrt(activeIntegralFraction * inductorCurrentIntegral)
         : peak * math.sqrt((ton + toff) / (3.0 / fs));
@@ -318,11 +327,11 @@ class BuckEngine {
         inputCapMaxOn * inputCapMinOn + inputCapOnDelta * inputCapOnDelta / 3.0;
     final capInRmsSquared = isCcm
         ? onIntegralFraction * inputCapOnIntegral +
-            offIntegralFraction * inputCapOffCurrent * inputCapOffCurrent
+              offIntegralFraction * inputCapOffCurrent * inputCapOffCurrent
         : onIntegralFraction * inputCapOnIntegral +
-            ((toff + tidle) / integrationPeriod) *
-                inputCapOffCurrent *
-                inputCapOffCurrent;
+              ((toff + tidle) / integrationPeriod) *
+                  inputCapOffCurrent *
+                  inputCapOffCurrent;
     final inputCapRms = math.sqrt(capInRmsSquared);
 
     // Match Buck.actualValues()'s separate ON/OFF linear current integrals
@@ -333,15 +342,17 @@ class BuckEngine {
     final outputCapMinOff = isCcm ? minimum - iout : -iout;
     final outputCapOnDelta = outputCapMaxOn - outputCapMinOn;
     final outputCapOffDelta = outputCapMaxOff - outputCapMinOff;
-    final outputCapOnIntegral = outputCapMaxOn * outputCapMinOn +
+    final outputCapOnIntegral =
+        outputCapMaxOn * outputCapMinOn +
         outputCapOnDelta * outputCapOnDelta / 3.0;
-    final outputCapOffIntegral = outputCapMaxOff * outputCapMinOff +
+    final outputCapOffIntegral =
+        outputCapMaxOff * outputCapMinOff +
         outputCapOffDelta * outputCapOffDelta / 3.0;
     final capOutRmsSquared = isCcm
         ? (ton + toff) * fs * outputCapOnIntegral
         : ton * fs * outputCapOnIntegral +
-            toff * fs * outputCapOffIntegral +
-            tidle * fs * outputCapMinOff * outputCapMinOff;
+              toff * fs * outputCapOffIntegral +
+              tidle * fs * outputCapMinOff * outputCapMinOff;
     final outputCapRms = math.sqrt(capOutRmsSquared);
 
     final duty = ton * fs;
@@ -360,8 +371,9 @@ class BuckEngine {
     if (toff < 0) warnings.add(psdOffTimeWarning);
     if (fs < ton) warnings.add(psdOnTimeWarning);
     if (!(ripple * 0.99 < rippleTarget)) {
-      warnings
-          .add('Actual inductor ripple exceeds the requested ripple target.');
+      warnings.add(
+        'Actual inductor ripple exceeds the requested ripple target.',
+      );
     }
     return CalculationResult(
       values: {
@@ -416,10 +428,7 @@ class BuckEngine {
         'inductorVoltageMax': vin - vo,
       },
       warnings: warnings,
-      errors: [
-        ...postCalculationErrors,
-        ...rippleErrors,
-      ],
+      errors: [...postCalculationErrors, ...rippleErrors],
     );
   }
 }

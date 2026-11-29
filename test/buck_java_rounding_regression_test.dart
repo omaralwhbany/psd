@@ -60,10 +60,7 @@ void main() {
 
     // The original onofftimes() stores 1/fs - ton - toff without clamping.
     // This value came from two actual calculate() calls on the original JAR.
-    expect(
-      result.values['idleTime'],
-      closeTo(-1.0842021724855044e-19, 1e-30),
-    );
+    expect(result.values['idleTime'], closeTo(-1.0842021724855044e-19, 1e-30));
     expect(result.values['idleTime'], lessThan(0));
     expect(
       result.values['inputCapacitorRmsCurrent'],

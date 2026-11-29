@@ -23,16 +23,15 @@ void main() {
       double rmsCurrent = 0.4,
       double averageCurrent = 0.3,
       double acCurrent = 0.2,
-    }) =>
-        BuckDeviceMetrics(
-          minimumVoltage: minimumVoltage,
-          maximumVoltage: maximumVoltage,
-          minimumCurrent: minimumCurrent,
-          maximumCurrent: maximumCurrent,
-          rmsCurrent: rmsCurrent,
-          averageCurrent: averageCurrent,
-          acCurrent: acCurrent,
-        );
+    }) => BuckDeviceMetrics(
+      minimumVoltage: minimumVoltage,
+      maximumVoltage: maximumVoltage,
+      minimumCurrent: minimumCurrent,
+      maximumCurrent: maximumCurrent,
+      rmsCurrent: rmsCurrent,
+      averageCurrent: averageCurrent,
+      acCurrent: acCurrent,
+    );
 
     // Buck.java formats these labels with DecimalFormat("#0.00####"):
     // 0.9999994 -> 0.999999, while 0.9999996 -> 1.00.
@@ -69,14 +68,8 @@ void main() {
         BuckDeviceWaveform(
           id: 'inductor',
           title: 'Inductor L1',
-          voltage: [
-            BuckWaveformPoint(0, value),
-            BuckWaveformPoint(1, value),
-          ],
-          current: [
-            BuckWaveformPoint(0, value),
-            BuckWaveformPoint(1, value),
-          ],
+          voltage: [BuckWaveformPoint(0, value), BuckWaveformPoint(1, value)],
+          current: [BuckWaveformPoint(0, value), BuckWaveformPoint(1, value)],
           metrics: metrics,
         ),
       ]);
@@ -115,255 +108,256 @@ void main() {
     },
   );
 
-  test(
-    'Buck AC metric exceptional behavior matches all five PSD5 devices',
-    () {
-      final input = BuckInputs.defaults();
-      final result = const BuckEngine().calculate(input);
-      expect(result.isValid, isTrue);
+  test('Buck AC metric exceptional behavior matches all five PSD5 devices', () {
+    final input = BuckInputs.defaults();
+    final result = const BuckEngine().calculate(input);
+    expect(result.isValid, isTrue);
 
-      // These outcomes came from invoking all five private label methods in
-      // PSD5.jar under OpenJDK 21. Only the inductor method initializes AC
-      // current to zero and guards sqrt with rms >= average. The other four
-      // original methods always evaluate sqrt(rms²-average²).
-      final deviceFields = <Map<String, String>>[
-        {
-          'id': 'inputCapacitor',
-          'rmsKey': 'inputCapacitorRmsCurrent',
-          'averageKey': 'inputCapacitorAverageCurrent',
-        },
-        {
-          'id': 'mosfet',
-          'rmsKey': 'mosfetRmsCurrent',
-          'averageKey': 'mosfetAverageCurrent',
-        },
-        {
-          'id': 'inductor',
-          'rmsKey': 'inductorRmsCurrent',
-          'averageKey': 'inductorAverageCurrent',
-        },
-        {
-          'id': 'diode',
-          'rmsKey': 'diodeRmsCurrent',
-          'averageKey': 'diodeAverageCurrent',
-        },
-        {
-          'id': 'outputCapacitor',
-          'rmsKey': 'outputCapacitorRmsCurrent',
-          'averageKey': 'outputCapacitorAverageCurrent',
-        },
-      ];
-      final scenarios = <Map<String, Object>>[
-        {
-          'name': 'NaN RMS',
-          'rms': double.nan,
-          'average': 2.0,
-          'exceptional': true,
-        },
-        {
-          'name': 'NaN average',
-          'rms': 2.0,
-          'average': double.nan,
-          'exceptional': true,
-        },
-        {
-          'name': 'RMS below average',
-          'rms': 1.0,
-          'average': 2.0,
-          'exceptional': true,
-        },
-        {
-          'name': 'finite RMS above average',
-          'rms': 3.0,
-          'average': 2.0,
-          'exceptional': false,
-        },
-      ];
+    // These outcomes came from invoking all five private label methods in
+    // PSD5.jar under OpenJDK 21. Only the inductor method initializes AC
+    // current to zero and guards sqrt with rms >= average. The other four
+    // original methods always evaluate sqrt(rms²-average²).
+    final deviceFields = <Map<String, String>>[
+      {
+        'id': 'inputCapacitor',
+        'rmsKey': 'inputCapacitorRmsCurrent',
+        'averageKey': 'inputCapacitorAverageCurrent',
+      },
+      {
+        'id': 'mosfet',
+        'rmsKey': 'mosfetRmsCurrent',
+        'averageKey': 'mosfetAverageCurrent',
+      },
+      {
+        'id': 'inductor',
+        'rmsKey': 'inductorRmsCurrent',
+        'averageKey': 'inductorAverageCurrent',
+      },
+      {
+        'id': 'diode',
+        'rmsKey': 'diodeRmsCurrent',
+        'averageKey': 'diodeAverageCurrent',
+      },
+      {
+        'id': 'outputCapacitor',
+        'rmsKey': 'outputCapacitorRmsCurrent',
+        'averageKey': 'outputCapacitorAverageCurrent',
+      },
+    ];
+    final scenarios = <Map<String, Object>>[
+      {
+        'name': 'NaN RMS',
+        'rms': double.nan,
+        'average': 2.0,
+        'exceptional': true,
+      },
+      {
+        'name': 'NaN average',
+        'rms': 2.0,
+        'average': double.nan,
+        'exceptional': true,
+      },
+      {
+        'name': 'RMS below average',
+        'rms': 1.0,
+        'average': 2.0,
+        'exceptional': true,
+      },
+      {
+        'name': 'finite RMS above average',
+        'rms': 3.0,
+        'average': 2.0,
+        'exceptional': false,
+      },
+    ];
 
-      for (final deviceField in deviceFields) {
-        final id = deviceField['id']!;
-        final rmsKey = deviceField['rmsKey']!;
-        final averageKey = deviceField['averageKey']!;
-        for (final scenario in scenarios) {
-          final name = scenario['name']! as String;
-          final rms = scenario['rms']! as double;
-          final average = scenario['average']! as double;
-          final exceptional = scenario['exceptional']! as bool;
-          final values = <String, double>{
-            ...result.values,
-            rmsKey: rms,
-            averageKey: average,
-          };
-          final waveforms = BuckWaveformSet.fromCalculation(
-            input: input,
-            values: values,
-          );
-          final device = waveforms.devices.singleWhere(
-            (candidate) => candidate.id == id,
-          );
-          final reason = '$id: $name';
-          if (exceptional && id == 'inductor') {
-            expect(device.metrics.acCurrent, 0, reason: reason);
-          } else if (exceptional) {
-            expect(device.metrics.acCurrent.isNaN, isTrue, reason: reason);
-          } else {
-            expect(
-              device.metrics.acCurrent,
-              closeTo(2.23606797749979, 1e-12),
-              reason: reason,
-            );
-          }
-        }
-      }
-    },
-  );
-
-  for (final caseName in ['ccm', 'dcm', 'boundary', 'duty100']) {
-    test('all five Buck $caseName graph traces match original PSD5.jar runtime',
-        () {
-      final scenario = cases[caseName] as Map<String, dynamic>;
-      final inputValues = scenario['input'] as Map<String, dynamic>;
-      double number(String key) => (inputValues[key] as num).toDouble();
-      final input = BuckInputs(
-        inputVoltageMin: number('inputVoltageMin'),
-        inputVoltageMax: number('inputVoltageMax'),
-        outputVoltage: number('outputVoltage'),
-        outputCurrent: number('outputCurrent'),
-        switchingFrequency: number('switchingFrequency'),
-        rippleFraction: number('rippleFraction'),
-        diodeForwardVoltage: number('diodeForwardVoltage'),
-        operatingInputVoltage: number('operatingInputVoltage'),
-        selectedInductance: number('selectedInductance'),
-      );
-      final result = const BuckEngine().calculate(input);
-      expect(result.isValid, isTrue);
-      // The boundary fixture uses the first representable inductance on
-      // Java's CCM side: its ordered calculation returns exactly 10 A.
-      expect(result.values['isCcm'], caseName == 'dcm' ? 0 : 1);
-      if (caseName == 'boundary') {
-        expect(result.values['designRippleCurrent'], 2 * input.outputCurrent);
-        expect(result.values['minimumCurrent'], closeTo(0, 1e-12));
-      }
-      if (caseName == 'duty100') {
-        expect(result.values['dutyCycle'], 1);
-        expect(result.values['onTime'], closeTo(5e-6, 1e-18));
-        expect(result.values['offTime'], 0);
-        expect(result.values['idleTime'], 1e-9);
-        expect(result.values['mosfetRmsCurrent'],
-            closeTo(4.999500074987503, 1e-12));
-        expect(result.values['diodeRmsCurrent'], 0);
-        expect(result.values['inputCapacitorRmsCurrent'], 0);
-        expect(result.values['outputCapacitorRmsCurrent'], 0);
-      }
-
-      final actual = BuckWaveformSet.fromCalculation(
-        input: input,
-        values: result.values,
-      );
-      final expectedGraphs = scenario['graphs'] as Map<String, dynamic>;
-      final expectedTimes = (scenario['timeMicroseconds'] as List<dynamic>)
-          .map((value) => (value as num).toDouble())
-          .toList();
-
-      expect(actual.devices, hasLength(5));
-      expect(expectedTimes, hasLength(20));
-      expect(
-        actual.devices.map((device) => device.id).toSet(),
-        expectedGraphs.keys.toSet(),
-      );
-
-      for (final device in actual.devices) {
-        final expected = expectedGraphs[device.id] as Map<String, dynamic>;
-        final sourceVoltageSamples = expected['voltage'] as List<dynamic>;
-        final sourceCurrentSamples = expected['current'] as List<dynamic>;
-        expect(sourceVoltageSamples, hasLength(7));
-        expect(sourceCurrentSamples, hasLength(7));
-        final expectedVoltage = _expandJavaBuckSamples(sourceVoltageSamples);
-        final expectedCurrent = _expandJavaBuckSamples(sourceCurrentSamples);
-        expect(device.voltage, hasLength(20));
-        expect(device.current, hasLength(20));
-
-        final expectedVoltageMetrics =
-            expected['voltageMetrics'] as List<dynamic>;
-        final expectedCurrentMetrics =
-            expected['currentMetrics'] as List<dynamic>;
-        expect(expectedVoltageMetrics, hasLength(2));
-        expect(expectedCurrentMetrics, hasLength(5));
-        expect(
-          device.metrics.minimumVoltage,
-          closeTo((expectedVoltageMetrics[0] as num).toDouble(), 1e-5),
-          reason: '${device.id} Java minimum voltage metric',
+    for (final deviceField in deviceFields) {
+      final id = deviceField['id']!;
+      final rmsKey = deviceField['rmsKey']!;
+      final averageKey = deviceField['averageKey']!;
+      for (final scenario in scenarios) {
+        final name = scenario['name']! as String;
+        final rms = scenario['rms']! as double;
+        final average = scenario['average']! as double;
+        final exceptional = scenario['exceptional']! as bool;
+        final values = <String, double>{
+          ...result.values,
+          rmsKey: rms,
+          averageKey: average,
+        };
+        final waveforms = BuckWaveformSet.fromCalculation(
+          input: input,
+          values: values,
         );
-        expect(
-          device.metrics.maximumVoltage,
-          closeTo((expectedVoltageMetrics[1] as num).toDouble(), 1e-5),
-          reason: '${device.id} Java maximum voltage metric',
+        final device = waveforms.devices.singleWhere(
+          (candidate) => candidate.id == id,
         );
-        expect(
-          device.metrics.minimumCurrent,
-          closeTo((expectedCurrentMetrics[0] as num).toDouble(), 1e-5),
-          reason: '${device.id} Java minimum current metric',
-        );
-        expect(
-          device.metrics.maximumCurrent,
-          closeTo((expectedCurrentMetrics[1] as num).toDouble(), 1e-5),
-          reason: '${device.id} Java maximum current metric',
-        );
-        expect(
-          device.metrics.rmsCurrent,
-          closeTo((expectedCurrentMetrics[2] as num).toDouble(), 1e-5),
-          reason: '${device.id} Java RMS current metric',
-        );
-        expect(
-          device.metrics.averageCurrent,
-          closeTo((expectedCurrentMetrics[3] as num).toDouble(), 1e-5),
-          reason: '${device.id} Java average current metric',
-        );
-        final expectedAcCurrent = expectedCurrentMetrics[4];
-        if (expectedAcCurrent == null) {
-          expect(
-            device.metrics.acCurrent.isNaN,
-            isTrue,
-            reason: '${device.id} Java AC current metric is NaN',
-          );
+        final reason = '$id: $name';
+        if (exceptional && id == 'inductor') {
+          expect(device.metrics.acCurrent, 0, reason: reason);
+        } else if (exceptional) {
+          expect(device.metrics.acCurrent.isNaN, isTrue, reason: reason);
         } else {
           expect(
             device.metrics.acCurrent,
-            closeTo((expectedAcCurrent as num).toDouble(), 1e-5),
-            reason: '${device.id} Java AC current metric',
-          );
-        }
-        if (caseName == 'duty100') {
-          // The 1 ns source transition offsets overlap when OFF time is zero;
-          // Graph.java retains this non-monotonic point order.
-          expect(expectedTimes[5], greaterThan(expectedTimes[6]));
-        }
-
-        for (var index = 0; index < 20; index++) {
-          final time = expectedTimes[index];
-          expect(
-            device.voltage[index].timeMicroseconds,
-            time,
-            reason: '${device.id} voltage time sample $index',
-          );
-          expect(
-            device.current[index].timeMicroseconds,
-            time,
-            reason: '${device.id} current time sample $index',
-          );
-          expect(
-            device.voltage[index].value,
-            closeTo((expectedVoltage[index] as num).toDouble(), 1e-9),
-            reason: '${device.id} voltage sample $index',
-          );
-          expect(
-            device.current[index].value,
-            closeTo((expectedCurrent[index] as num).toDouble(), 1e-9),
-            reason: '${device.id} current sample $index',
+            closeTo(2.23606797749979, 1e-12),
+            reason: reason,
           );
         }
       }
-    });
+    }
+  });
+
+  for (final caseName in ['ccm', 'dcm', 'boundary', 'duty100']) {
+    test(
+      'all five Buck $caseName graph traces match original PSD5.jar runtime',
+      () {
+        final scenario = cases[caseName] as Map<String, dynamic>;
+        final inputValues = scenario['input'] as Map<String, dynamic>;
+        double number(String key) => (inputValues[key] as num).toDouble();
+        final input = BuckInputs(
+          inputVoltageMin: number('inputVoltageMin'),
+          inputVoltageMax: number('inputVoltageMax'),
+          outputVoltage: number('outputVoltage'),
+          outputCurrent: number('outputCurrent'),
+          switchingFrequency: number('switchingFrequency'),
+          rippleFraction: number('rippleFraction'),
+          diodeForwardVoltage: number('diodeForwardVoltage'),
+          operatingInputVoltage: number('operatingInputVoltage'),
+          selectedInductance: number('selectedInductance'),
+        );
+        final result = const BuckEngine().calculate(input);
+        expect(result.isValid, isTrue);
+        // The boundary fixture uses the first representable inductance on
+        // Java's CCM side: its ordered calculation returns exactly 10 A.
+        expect(result.values['isCcm'], caseName == 'dcm' ? 0 : 1);
+        if (caseName == 'boundary') {
+          expect(result.values['designRippleCurrent'], 2 * input.outputCurrent);
+          expect(result.values['minimumCurrent'], closeTo(0, 1e-12));
+        }
+        if (caseName == 'duty100') {
+          expect(result.values['dutyCycle'], 1);
+          expect(result.values['onTime'], closeTo(5e-6, 1e-18));
+          expect(result.values['offTime'], 0);
+          expect(result.values['idleTime'], 1e-9);
+          expect(
+            result.values['mosfetRmsCurrent'],
+            closeTo(4.999500074987503, 1e-12),
+          );
+          expect(result.values['diodeRmsCurrent'], 0);
+          expect(result.values['inputCapacitorRmsCurrent'], 0);
+          expect(result.values['outputCapacitorRmsCurrent'], 0);
+        }
+
+        final actual = BuckWaveformSet.fromCalculation(
+          input: input,
+          values: result.values,
+        );
+        final expectedGraphs = scenario['graphs'] as Map<String, dynamic>;
+        final expectedTimes = (scenario['timeMicroseconds'] as List<dynamic>)
+            .map((value) => (value as num).toDouble())
+            .toList();
+
+        expect(actual.devices, hasLength(5));
+        expect(expectedTimes, hasLength(20));
+        expect(
+          actual.devices.map((device) => device.id).toSet(),
+          expectedGraphs.keys.toSet(),
+        );
+
+        for (final device in actual.devices) {
+          final expected = expectedGraphs[device.id] as Map<String, dynamic>;
+          final sourceVoltageSamples = expected['voltage'] as List<dynamic>;
+          final sourceCurrentSamples = expected['current'] as List<dynamic>;
+          expect(sourceVoltageSamples, hasLength(7));
+          expect(sourceCurrentSamples, hasLength(7));
+          final expectedVoltage = _expandJavaBuckSamples(sourceVoltageSamples);
+          final expectedCurrent = _expandJavaBuckSamples(sourceCurrentSamples);
+          expect(device.voltage, hasLength(20));
+          expect(device.current, hasLength(20));
+
+          final expectedVoltageMetrics =
+              expected['voltageMetrics'] as List<dynamic>;
+          final expectedCurrentMetrics =
+              expected['currentMetrics'] as List<dynamic>;
+          expect(expectedVoltageMetrics, hasLength(2));
+          expect(expectedCurrentMetrics, hasLength(5));
+          expect(
+            device.metrics.minimumVoltage,
+            closeTo((expectedVoltageMetrics[0] as num).toDouble(), 1e-5),
+            reason: '${device.id} Java minimum voltage metric',
+          );
+          expect(
+            device.metrics.maximumVoltage,
+            closeTo((expectedVoltageMetrics[1] as num).toDouble(), 1e-5),
+            reason: '${device.id} Java maximum voltage metric',
+          );
+          expect(
+            device.metrics.minimumCurrent,
+            closeTo((expectedCurrentMetrics[0] as num).toDouble(), 1e-5),
+            reason: '${device.id} Java minimum current metric',
+          );
+          expect(
+            device.metrics.maximumCurrent,
+            closeTo((expectedCurrentMetrics[1] as num).toDouble(), 1e-5),
+            reason: '${device.id} Java maximum current metric',
+          );
+          expect(
+            device.metrics.rmsCurrent,
+            closeTo((expectedCurrentMetrics[2] as num).toDouble(), 1e-5),
+            reason: '${device.id} Java RMS current metric',
+          );
+          expect(
+            device.metrics.averageCurrent,
+            closeTo((expectedCurrentMetrics[3] as num).toDouble(), 1e-5),
+            reason: '${device.id} Java average current metric',
+          );
+          final expectedAcCurrent = expectedCurrentMetrics[4];
+          if (expectedAcCurrent == null) {
+            expect(
+              device.metrics.acCurrent.isNaN,
+              isTrue,
+              reason: '${device.id} Java AC current metric is NaN',
+            );
+          } else {
+            expect(
+              device.metrics.acCurrent,
+              closeTo((expectedAcCurrent as num).toDouble(), 1e-5),
+              reason: '${device.id} Java AC current metric',
+            );
+          }
+          if (caseName == 'duty100') {
+            // The 1 ns source transition offsets overlap when OFF time is zero;
+            // Graph.java retains this non-monotonic point order.
+            expect(expectedTimes[5], greaterThan(expectedTimes[6]));
+          }
+
+          for (var index = 0; index < 20; index++) {
+            final time = expectedTimes[index];
+            expect(
+              device.voltage[index].timeMicroseconds,
+              time,
+              reason: '${device.id} voltage time sample $index',
+            );
+            expect(
+              device.current[index].timeMicroseconds,
+              time,
+              reason: '${device.id} current time sample $index',
+            );
+            expect(
+              device.voltage[index].value,
+              closeTo((expectedVoltage[index] as num).toDouble(), 1e-9),
+              reason: '${device.id} voltage sample $index',
+            );
+            expect(
+              device.current[index].value,
+              closeTo((expectedCurrent[index] as num).toDouble(), 1e-9),
+              reason: '${device.id} current sample $index',
+            );
+          }
+        }
+      },
+    );
   }
   test('Buck GraphPanel maps non-finite X bounds like Java', () {
     const left = 65.0;
@@ -608,38 +602,44 @@ void main() {
     );
   });
 
-  test('Buck source-derived device graphs follow the operating load slider',
-      () {
-    const input = BuckInputs(
-      inputVoltageMin: 18,
-      inputVoltageMax: 36,
-      outputVoltage: 12,
-      outputCurrent: 5,
-      switchingFrequency: 200e3,
-      rippleFraction: 0.30,
-      diodeForwardVoltage: 0.5,
-      operatingInputVoltage: 18,
-      operatingLoadPercent: 0,
-      selectedInductance: 33e-6,
-    );
-    final result = const BuckEngine().calculate(input);
-    expect(result.isValid, isTrue);
-    expect(result.values['operatingOutputCurrent'], closeTo(0.05, 1e-14));
-    expect(result.values['isCcm'], 0);
+  test(
+    'Buck source-derived device graphs follow the operating load slider',
+    () {
+      const input = BuckInputs(
+        inputVoltageMin: 18,
+        inputVoltageMax: 36,
+        outputVoltage: 12,
+        outputCurrent: 5,
+        switchingFrequency: 200e3,
+        rippleFraction: 0.30,
+        diodeForwardVoltage: 0.5,
+        operatingInputVoltage: 18,
+        operatingLoadPercent: 0,
+        selectedInductance: 33e-6,
+      );
+      final result = const BuckEngine().calculate(input);
+      expect(result.isValid, isTrue);
+      expect(result.values['operatingOutputCurrent'], closeTo(0.05, 1e-14));
+      expect(result.values['isCcm'], 0);
 
-    final graphs =
-        BuckWaveformSet.fromCalculation(input: input, values: result.values);
-    final inductor =
-        graphs.devices.firstWhere((device) => device.id == 'inductor');
-    final outputCapacitor =
-        graphs.devices.firstWhere((device) => device.id == 'outputCapacitor');
-    expect(inductor.metrics.averageCurrent, closeTo(0.05, 1e-12));
-    expect(outputCapacitor.current.first.value, closeTo(-0.05, 1e-12));
-    expect(
-      outputCapacitor.current[2].value,
-      closeTo(result.values['peakCurrent']! - 0.05, 1e-12),
-    );
-  });
+      final graphs = BuckWaveformSet.fromCalculation(
+        input: input,
+        values: result.values,
+      );
+      final inductor = graphs.devices.firstWhere(
+        (device) => device.id == 'inductor',
+      );
+      final outputCapacitor = graphs.devices.firstWhere(
+        (device) => device.id == 'outputCapacitor',
+      );
+      expect(inductor.metrics.averageCurrent, closeTo(0.05, 1e-12));
+      expect(outputCapacitor.current.first.value, closeTo(-0.05, 1e-12));
+      expect(
+        outputCapacitor.current[2].value,
+        closeTo(result.values['peakCurrent']! - 0.05, 1e-12),
+      );
+    },
+  );
 
   test('Buck graph time range includes sub-nanosecond transition samples', () {
     const input = BuckInputs(
@@ -668,24 +668,17 @@ void main() {
     expect(points, hasLength(20));
     // Original PSD5.jar runtime: ton=5.009749512524374 ps, so the
     // source's ton - 1 ns transition is a negative x-coordinate.
-    expect(
-      points[2].timeMicroseconds,
-      closeTo(-0.0009949902504874757, 1e-15),
-    );
+    expect(points[2].timeMicroseconds, closeTo(-0.0009949902504874757, 1e-15));
 
     final range = BuckGraphTimeRange.fromPoints(points);
     // GraphPanel.getMinimumX() scans all 20 retained Graph.java points;
     // it does not assume the first point is the minimum.
+    expect(range.minimumMicroseconds, closeTo(-0.0009949902504874757, 1e-15));
+    expect(range.maximumMicroseconds, closeTo(0.30400000000000005, 1e-12));
     expect(
-      range.minimumMicroseconds,
-      closeTo(-0.0009949902504874757, 1e-15),
+      points.first.timeMicroseconds,
+      greaterThan(range.minimumMicroseconds),
     );
-    expect(
-      range.maximumMicroseconds,
-      closeTo(0.30400000000000005, 1e-12),
-    );
-    expect(
-        points.first.timeMicroseconds, greaterThan(range.minimumMicroseconds));
 
     // Original GraphPanel uses mappingX = X / abs(maxX - minX), then
     // screenX = 65 + time * mappingX. It does not translate by minX.
@@ -751,27 +744,15 @@ void main() {
       result.values['designRippleCurrent'],
       closeTo(0.5460448642266824, 1e-14),
     );
-    expect(
-      result.values['rippleCurrent'],
-      closeTo(0.5460448642266824, 1e-14),
-    );
-    expect(
-      result.values['dutyCycle'],
-      closeTo(0.5194805194805194, 1e-15),
-    );
+    expect(result.values['rippleCurrent'], closeTo(0.5460448642266824, 1e-14));
+    expect(result.values['dutyCycle'], closeTo(0.5194805194805194, 1e-15));
     expect(result.values['onTime'], closeTo(3.2467532467532465e-7, 1e-19));
     expect(result.values['offTime'], closeTo(3.003246753246754e-7, 1e-19));
     expect(result.values['idleTime'], 1e-9);
 
     expect(result.values['outputPower'], 6.6);
-    expect(
-      result.values['inputPower'],
-      closeTo(7.2727272727272725, 1e-14),
-    );
-    expect(
-      result.values['diodeLosses'],
-      closeTo(0.6727272727272728, 1e-14),
-    );
+    expect(result.values['inputPower'], closeTo(7.2727272727272725, 1e-14));
+    expect(result.values['diodeLosses'], closeTo(0.6727272727272728, 1e-14));
     expect(
       result.values['inputAverageCurrent'],
       closeTo(1.0389610389610389, 1e-14),
@@ -808,10 +789,10 @@ void main() {
   group('OpenJDK 21 DecimalFormat compatibility', () {
     test('matches HALF_EVEN and binary64 tie behavior', () {
       String format(double value) => formatBuckJavaDecimal(
-            value,
-            minFractionDigits: 2,
-            maxFractionDigits: 2,
-          );
+        value,
+        minFractionDigits: 2,
+        maxFractionDigits: 2,
+      );
 
       expect(format(1.125), '1.12');
       expect(format(1.375), '1.38');
@@ -829,14 +810,8 @@ void main() {
         ),
         '0.123455',
       );
-      expect(
-        buckJavaGraphLabelValue(0.1234550000001),
-        0.123455,
-      );
-      expect(
-        formatBuckJavaGraphMetric(0.1234550000001, 1000),
-        '123.45',
-      );
+      expect(buckJavaGraphLabelValue(0.1234550000001), 0.123455);
+      expect(formatBuckJavaGraphMetric(0.1234550000001, 1000), '123.45');
     });
 
     test('matches the original Buck large-current label from PSD5.jar', () {
@@ -902,126 +877,30 @@ void main() {
 
     test('matches OpenJDK 21 adjacent binary64 rounding boundaries', () {
       const cases = <(String, String, String)>[
-        (
-          '0.004999999999999999',
-          '0.005',
-          '0.00',
-        ),
-        (
-          '0.005',
-          '0.005',
-          '0.01',
-        ),
-        (
-          '0.005000000000000001',
-          '0.005',
-          '0.01',
-        ),
-        (
-          '0.014999999999999998',
-          '0.015',
-          '0.01',
-        ),
-        (
-          '0.015',
-          '0.015',
-          '0.01',
-        ),
-        (
-          '0.015000000000000001',
-          '0.015',
-          '0.02',
-        ),
-        (
-          '0.024999999999999998',
-          '0.025',
-          '0.02',
-        ),
-        (
-          '0.025',
-          '0.025',
-          '0.03',
-        ),
-        (
-          '1.1249999999999998',
-          '1.125',
-          '1.12',
-        ),
-        (
-          '1.125',
-          '1.125',
-          '1.12',
-        ),
-        (
-          '1.1250000000000002',
-          '1.125',
-          '1.13',
-        ),
-        (
-          '1.3749999999999998',
-          '1.375',
-          '1.37',
-        ),
-        (
-          '1.375',
-          '1.375',
-          '1.38',
-        ),
-        (
-          '1.3750000000000002',
-          '1.375',
-          '1.38',
-        ),
-        (
-          '9.994999999999997',
-          '9.995',
-          '9.99',
-        ),
-        (
-          '9.995',
-          '9.995',
-          '9.99',
-        ),
-        (
-          '9.995000000000001',
-          '9.995',
-          '10.00',
-        ),
-        (
-          '99.99499999999999',
-          '99.995',
-          '99.99',
-        ),
-        (
-          '99.995',
-          '99.995',
-          '100.00',
-        ),
-        (
-          '999.9949999999999',
-          '999.995',
-          '999.99',
-        ),
-        (
-          '999.995',
-          '999.995',
-          '1000.00',
-        ),
-        (
-          '4.5035996273704955e15',
-          '4503599627370495.50',
-          '4503599627370495.50',
-        ),
-        (
-          '4.503599627370496e15',
-          '4503599627370496.00',
-          '4503599627370496.00',
-        ),
-        (
-          '4.503599627370497e15',
-          '4503599627370497.00',
-          '4503599627370497.00',
-        ),
+        ('0.004999999999999999', '0.005', '0.00'),
+        ('0.005', '0.005', '0.01'),
+        ('0.005000000000000001', '0.005', '0.01'),
+        ('0.014999999999999998', '0.015', '0.01'),
+        ('0.015', '0.015', '0.01'),
+        ('0.015000000000000001', '0.015', '0.02'),
+        ('0.024999999999999998', '0.025', '0.02'),
+        ('0.025', '0.025', '0.03'),
+        ('1.1249999999999998', '1.125', '1.12'),
+        ('1.125', '1.125', '1.12'),
+        ('1.1250000000000002', '1.125', '1.13'),
+        ('1.3749999999999998', '1.375', '1.37'),
+        ('1.375', '1.375', '1.38'),
+        ('1.3750000000000002', '1.375', '1.38'),
+        ('9.994999999999997', '9.995', '9.99'),
+        ('9.995', '9.995', '9.99'),
+        ('9.995000000000001', '9.995', '10.00'),
+        ('99.99499999999999', '99.995', '99.99'),
+        ('99.995', '99.995', '100.00'),
+        ('999.9949999999999', '999.995', '999.99'),
+        ('999.995', '999.995', '1000.00'),
+        ('4.5035996273704955e15', '4503599627370495.50', '4503599627370495.50'),
+        ('4.503599627370496e15', '4503599627370496.00', '4503599627370496.00'),
+        ('4.503599627370497e15', '4503599627370497.00', '4503599627370497.00'),
         (
           '4.6116860184273874e18',
           '4611686018427387400.00',
@@ -1047,11 +926,7 @@ void main() {
           '9223372036854776000.00',
           '9223372036854776000.00',
         ),
-        (
-          '1e23',
-          '99999999999999990000000.00',
-          '99999999999999990000000.00',
-        ),
+        ('1e23', '99999999999999990000000.00', '99999999999999990000000.00'),
         (
           '1e24',
           '1000000000000000000000000.00',
@@ -1119,9 +994,7 @@ void main() {
       );
 
       expect(
-        buckJavaGraphLabelKeepsMilliPrefix(
-          double.parse('0.9999994999999999'),
-        ),
+        buckJavaGraphLabelKeepsMilliPrefix(double.parse('0.9999994999999999')),
         isTrue,
       );
       expect(
@@ -1129,9 +1002,7 @@ void main() {
         isFalse,
       );
       expect(
-        buckJavaGraphLabelKeepsMilliPrefix(
-          double.parse('0.9999995000000002'),
-        ),
+        buckJavaGraphLabelKeepsMilliPrefix(double.parse('0.9999995000000002')),
         isFalse,
       );
     });
@@ -1157,14 +1028,8 @@ void main() {
       const device = BuckDeviceWaveform(
         id: 'probe',
         title: 'Probe device',
-        voltage: [
-          BuckWaveformPoint(0, 0),
-          BuckWaveformPoint(1, 1),
-        ],
-        current: [
-          BuckWaveformPoint(0, 0),
-          BuckWaveformPoint(1, 1),
-        ],
+        voltage: [BuckWaveformPoint(0, 0), BuckWaveformPoint(1, 1)],
+        current: [BuckWaveformPoint(0, 0), BuckWaveformPoint(1, 1)],
         metrics: metrics,
       );
 

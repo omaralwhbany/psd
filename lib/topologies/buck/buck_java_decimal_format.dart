@@ -159,12 +159,7 @@ String formatBuckJavaDecimal(
   if (-decimalExponent > maxFractionDigits) {
     digits.clear();
   } else if (-decimalExponent == maxFractionDigits) {
-    if (_shouldRoundUp(
-      digits,
-      0,
-      converted.roundedUp,
-      converted.exact,
-    )) {
+    if (_shouldRoundUp(digits, 0, converted.roundedUp, converted.exact)) {
       digits
         ..clear()
         ..add(1);
@@ -213,11 +208,7 @@ String formatBuckJavaDecimal(
 double buckJavaGraphLabelValue(double value) {
   if (!value.isFinite) return value;
   return double.parse(
-    formatBuckJavaDecimal(
-      value,
-      minFractionDigits: 2,
-      maxFractionDigits: 6,
-    ),
+    formatBuckJavaDecimal(value, minFractionDigits: 2, maxFractionDigits: 6),
   );
 }
 
@@ -272,11 +263,9 @@ String _formatDigitList(
     fractionPart =
         List<String>.filled(-decimalExponent, '0').join() + digitText;
   } else if (decimalExponent >= digitText.length) {
-    integerPart = digitText +
-        List<String>.filled(
-          decimalExponent - digitText.length,
-          '0',
-        ).join();
+    integerPart =
+        digitText +
+        List<String>.filled(decimalExponent - digitText.length, '0').join();
     fractionPart = '';
   } else {
     integerPart = digitText.substring(0, decimalExponent);
@@ -373,10 +362,7 @@ _FloatingDecimalDigits _floatingDecimalDigits(int bits) {
     );
   }
 
-  var decimalExponent = _estimateDecimalExponent(
-    fractionBits,
-    binaryExponent,
-  );
+  var decimalExponent = _estimateDecimalExponent(fractionBits, binaryExponent);
   final b5 = decimalExponent < 0 ? -decimalExponent : 0;
   var b2 = b5 + tinyBits + binaryExponent;
   final s5 = decimalExponent > 0 ? decimalExponent : 0;
@@ -567,7 +553,8 @@ int _estimateDecimalExponent(int fractionBits, int binaryExponent) {
   final d2Bits = (0x3ff << 52) | (fractionBits & 0x000fffffffffffff);
   final data = ByteData(8)..setUint64(0, d2Bits, Endian.big);
   final d2 = data.getFloat64(0, Endian.big);
-  final estimate = (d2 - 1.5) * 0.289529654 +
+  final estimate =
+      (d2 - 1.5) * 0.289529654 +
       0.176091259 +
       binaryExponent * 0.301029995663981;
   return estimate.floor();
