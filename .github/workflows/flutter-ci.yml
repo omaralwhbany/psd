@@ -37,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.head_ref == 'maintenance/buck-integrated-validation-2026-11-29' ? github.event.pull_request.head.ref : github.sha }}
+          ref: "${{ github.event_name == 'pull_request' && github.head_ref == 'maintenance/buck-integrated-validation-2026-11-29' ? github.event.pull_request.head.ref : github.sha }}"
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.9'
