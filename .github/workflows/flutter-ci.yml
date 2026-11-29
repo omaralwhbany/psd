@@ -1,5 +1,9 @@
 name: Flutter CI
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
@@ -19,6 +23,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.9'
+      - name: Resolve package language version
+        run: flutter pub get
       - name: Format Buck sources and regression tests
         run: dart format lib/localization/app_strings.dart lib/topologies/buck/*.dart test/buck_*_test.dart test/waveform_chart_test.dart
       - name: Commit formatter changes to integration branch
