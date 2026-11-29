@@ -107,9 +107,8 @@ void main() {
         final expectedWarning = locale.languageCode == 'ar'
             ? 'وفق سلوك PSD5 الأصلي، يتم تمييز جهد الخرج وأقل جهد دخل عندما يتجاوز جهد الخرج أقل جهد دخل.'
             : BuckEngine.outputAboveMinimumInputWarning;
-        final operatingPoint = locale.languageCode == 'ar'
-            ? 'نقطة التشغيل'
-            : 'Operating point';
+        final operatingPoint =
+            locale.languageCode == 'ar' ? 'نقطة التشغيل' : 'Operating point';
 
         expect(find.text(expectedWarning), findsOneWidget);
         expect(find.text(operatingPoint), findsOneWidget);
@@ -244,9 +243,8 @@ void main() {
         final expectedWarning = locale.languageCode == 'ar'
             ? 'وفق فحص PSD5 الأصلي، يتم تمييز زمن التوصيل وزمن الدورة عندما يكون التردد أقل من زمن التوصيل.'
             : 'PSD5 flags ON time and switching period when switching frequency is below ON time.';
-        final operatingPoint = locale.languageCode == 'ar'
-            ? 'نقطة التشغيل'
-            : 'Operating point';
+        final operatingPoint =
+            locale.languageCode == 'ar' ? 'نقطة التشغيل' : 'Operating point';
         expect(find.text(expectedWarning), findsOneWidget);
         expect(find.text(operatingPoint), findsOneWidget);
         expect(tester.takeException(), isNull);

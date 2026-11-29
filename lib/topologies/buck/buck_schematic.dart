@@ -25,24 +25,24 @@ class BuckSchematic extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: designHeight,
-    width: double.infinity,
-    child: Center(
-      child: FittedBox(
-        fit: BoxFit.contain,
-        child: SizedBox(
-          width: designWidth,
-          height: designHeight,
-          child: CustomPaint(
-            painter: _BuckPainter(
-              Theme.of(context).colorScheme.primary,
-              Theme.of(context).colorScheme.onSurface,
+        height: designHeight,
+        width: double.infinity,
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.contain,
+            child: SizedBox(
+              width: designWidth,
+              height: designHeight,
+              child: CustomPaint(
+                painter: _BuckPainter(
+                  Theme.of(context).colorScheme.primary,
+                  Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 class _BuckPainter extends CustomPainter {

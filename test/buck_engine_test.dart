@@ -103,7 +103,9 @@ void main() {
     },
   );
 
-  test('Buck custom small inductor DCM RMS currents and intervals match TI integrals', () {
+  test(
+      'Buck custom small inductor DCM RMS currents and intervals match TI integrals',
+      () {
     const input = BuckInputs(
       inputVoltageMin: 9,
       inputVoltageMax: 16,
@@ -146,19 +148,21 @@ void main() {
     );
   });
 
-  test('Buck load slider matches the original PSD5 Java interpolation and runtime', () {
+  test(
+      'Buck load slider matches the original PSD5 Java interpolation and runtime',
+      () {
     BuckInputs atLoad(double percent) => BuckInputs(
-      inputVoltageMin: 18,
-      inputVoltageMax: 36,
-      outputVoltage: 12,
-      outputCurrent: 5,
-      switchingFrequency: 200e3,
-      rippleFraction: 0.30,
-      diodeForwardVoltage: 0.5,
-      operatingInputVoltage: 18,
-      operatingLoadPercent: percent,
-      selectedInductance: 33e-6,
-    );
+          inputVoltageMin: 18,
+          inputVoltageMax: 36,
+          outputVoltage: 12,
+          outputCurrent: 5,
+          switchingFrequency: 200e3,
+          rippleFraction: 0.30,
+          diodeForwardVoltage: 0.5,
+          operatingInputVoltage: 18,
+          operatingLoadPercent: percent,
+          selectedInductance: 33e-6,
+        );
 
     final lightLoad = buck.calculate(atLoad(0));
     final halfSlider = buck.calculate(atLoad(50));
@@ -461,7 +465,9 @@ void main() {
     },
   );
 
-  test('Buck distinguishes non-finite automatic Lmin from the exact zero boundary', () {
+  test(
+      'Buck distinguishes non-finite automatic Lmin from the exact zero boundary',
+      () {
     const input = BuckInputs(
       inputVoltageMin: 18,
       inputVoltageMax: 36,
@@ -575,16 +581,16 @@ void main() {
 
   test('Buck classifier matches Java on adjacent boundary inductances', () {
     BuckInputs atInductance(double inductance) => BuckInputs(
-      inputVoltageMin: 18,
-      inputVoltageMax: 36,
-      outputVoltage: 12,
-      outputCurrent: 5,
-      switchingFrequency: 200e3,
-      rippleFraction: 0.30,
-      diodeForwardVoltage: 0.5,
-      operatingInputVoltage: 18,
-      selectedInductance: inductance,
-    );
+          inputVoltageMin: 18,
+          inputVoltageMax: 36,
+          outputVoltage: 12,
+          outputCurrent: 5,
+          switchingFrequency: 200e3,
+          rippleFraction: 0.30,
+          diodeForwardVoltage: 0.5,
+          operatingInputVoltage: 18,
+          selectedInductance: inductance,
+        );
     final justBelow = buck.calculate(atInductance(2.0270270270270264e-6));
     final justAbove = buck.calculate(atInductance(2.0270270270270273e-6));
 
@@ -609,16 +615,17 @@ void main() {
       double? ripple,
       double? vf,
       double? inductance,
-    }) => BuckInputs(
-      inputVoltageMin: vinMin ?? d.inputVoltageMin,
-      inputVoltageMax: vinMax ?? d.inputVoltageMax,
-      outputVoltage: vo ?? d.outputVoltage,
-      outputCurrent: io ?? d.outputCurrent,
-      switchingFrequency: fs ?? d.switchingFrequency,
-      rippleFraction: ripple ?? d.rippleFraction,
-      diodeForwardVoltage: vf ?? d.diodeForwardVoltage,
-      selectedInductance: inductance,
-    );
+    }) =>
+        BuckInputs(
+          inputVoltageMin: vinMin ?? d.inputVoltageMin,
+          inputVoltageMax: vinMax ?? d.inputVoltageMax,
+          outputVoltage: vo ?? d.outputVoltage,
+          outputCurrent: io ?? d.outputCurrent,
+          switchingFrequency: fs ?? d.switchingFrequency,
+          rippleFraction: ripple ?? d.rippleFraction,
+          diodeForwardVoltage: vf ?? d.diodeForwardVoltage,
+          selectedInductance: inductance,
+        );
 
     expect(buck.calculate(changed(vinMax: 10000.01)).isValid, isFalse);
     expect(buck.calculate(changed(vo: 10000.01)).isValid, isFalse);
@@ -636,7 +643,9 @@ void main() {
     );
   });
 
-  test('Buck flags output above minimum input but calculates a valid selected operating point', () {
+  test(
+      'Buck flags output above minimum input but calculates a valid selected operating point',
+      () {
     // Fixed values captured by running the original PSD5.jar Buck class twice
     // after input setup. Java highlights Vout and Vin(min) but still calculates
     // because the selected operating Vin=18 V is above Vout=12 V.

@@ -24,12 +24,12 @@ class BuckInputs {
   final double? selectedInductance;
 
   factory BuckInputs.defaults() => const BuckInputs(
-    inputVoltageMin: 18,
-    inputVoltageMax: 36,
-    outputVoltage: 12,
-    outputCurrent: 5,
-    switchingFrequency: 200e3,
-    rippleFraction: 0.30,
-    diodeForwardVoltage: 0.5,
-  );
+        inputVoltageMin: 18,
+        inputVoltageMax: 36,
+        outputVoltage: 12,
+        outputCurrent: 5,
+        switchingFrequency: 200e3,
+        rippleFraction: 0.30,
+        diodeForwardVoltage: 0.5,
+      );
 }

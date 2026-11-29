@@ -23,15 +23,16 @@ void main() {
       double rmsCurrent = 0.4,
       double averageCurrent = 0.3,
       double acCurrent = 0.2,
-    }) => BuckDeviceMetrics(
-      minimumVoltage: minimumVoltage,
-      maximumVoltage: maximumVoltage,
-      minimumCurrent: minimumCurrent,
-      maximumCurrent: maximumCurrent,
-      rmsCurrent: rmsCurrent,
-      averageCurrent: averageCurrent,
-      acCurrent: acCurrent,
-    );
+    }) =>
+        BuckDeviceMetrics(
+          minimumVoltage: minimumVoltage,
+          maximumVoltage: maximumVoltage,
+          minimumCurrent: minimumCurrent,
+          maximumCurrent: maximumCurrent,
+          rmsCurrent: rmsCurrent,
+          averageCurrent: averageCurrent,
+          acCurrent: acCurrent,
+        );
 
     // Buck.java formats these labels with DecimalFormat("#0.00####"):
     // 0.9999994 -> 0.999999, while 0.9999996 -> 1.00.
@@ -789,10 +790,10 @@ void main() {
   group('OpenJDK 21 DecimalFormat compatibility', () {
     test('matches HALF_EVEN and binary64 tie behavior', () {
       String format(double value) => formatBuckJavaDecimal(
-        value,
-        minFractionDigits: 2,
-        maxFractionDigits: 2,
-      );
+            value,
+            minFractionDigits: 2,
+            maxFractionDigits: 2,
+          );
 
       expect(format(1.125), '1.12');
       expect(format(1.375), '1.38');

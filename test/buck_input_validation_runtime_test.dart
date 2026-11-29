@@ -7,7 +7,9 @@ import 'package:psd/topologies/buck/buck_screen.dart';
 void main() {
   const engine = BuckEngine();
 
-  test('Buck retains PSD5 results for finite diode drops outside the allowed range', () {
+  test(
+      'Buck retains PSD5 results for finite diode drops outside the allowed range',
+      () {
     // Fixed values read after two calculate() calls on the original
     // PSD5.jar Buck class under OpenJDK 21/Xvfb.
     const scenarios = [
@@ -93,7 +95,9 @@ void main() {
     }
   });
 
-  test('Buck retains PSD5 results while flagging a positive selected inductor above 2200 µH', () {
+  test(
+      'Buck retains PSD5 results while flagging a positive selected inductor above 2200 µH',
+      () {
     final result = const BuckEngine().calculate(
       const BuckInputs(
         inputVoltageMin: 18,
@@ -196,7 +200,9 @@ void main() {
     },
   );
 
-  test('Buck retains PSD5 results when negative ripple and an over-limit positive custom inductor coincide', () {
+  test(
+      'Buck retains PSD5 results when negative ripple and an over-limit positive custom inductor coincide',
+      () {
     // Expected values were obtained from two calculate() calls on the
     // original PSD5.jar Buck class under OpenJDK 21/Xvfb, with the input
     // slider at 0% and load slider at 100%; independently checked against
@@ -315,7 +321,9 @@ void main() {
     },
   );
 
-  test('Buck retains PSD5 operating values for non-finite ripple targets with a positive custom inductor', () {
+  test(
+      'Buck retains PSD5 operating values for non-finite ripple targets with a positive custom inductor',
+      () {
     // Each expected result was captured by directly executing Buck from
     // PSD5.jar with OpenJDK 21/Xvfb, after two calculate() calls. The
     // original source and bytecode show calcMinInductance() uses 1/ripple
@@ -616,19 +624,21 @@ void main() {
     },
   );
 
-  test('Buck retains PSD5 results for zero, negative, and infinite selected inductance', () {
+  test(
+      'Buck retains PSD5 results for zero, negative, and infinite selected inductance',
+      () {
     BuckInputs withInductance(double inductance) => BuckInputs(
-      inputVoltageMin: 18,
-      inputVoltageMax: 36,
-      outputVoltage: 12,
-      outputCurrent: 5,
-      switchingFrequency: 200e3,
-      rippleFraction: 0.30,
-      diodeForwardVoltage: 0.5,
-      operatingInputVoltage: 18,
-      operatingLoadPercent: 100,
-      selectedInductance: inductance,
-    );
+          inputVoltageMin: 18,
+          inputVoltageMax: 36,
+          outputVoltage: 12,
+          outputCurrent: 5,
+          switchingFrequency: 200e3,
+          rippleFraction: 0.30,
+          diodeForwardVoltage: 0.5,
+          operatingInputVoltage: 18,
+          operatingLoadPercent: 100,
+          selectedInductance: inductance,
+        );
 
     // Actual values captured by running the original Buck class from
     // PSD5.jar under OpenJDK 21. checkInductance() runs after calculation.
@@ -745,19 +755,21 @@ void main() {
     expect(result.values['inputPower']!.isNaN, isTrue);
   });
 
-  test('Buck mirrors PSD5 non-finite diode-drop comparisons without blocking results', () {
+  test(
+      'Buck mirrors PSD5 non-finite diode-drop comparisons without blocking results',
+      () {
     BuckInputs withDiodeDrop(double diodeDrop) => BuckInputs(
-      inputVoltageMin: 18,
-      inputVoltageMax: 36,
-      outputVoltage: 12,
-      outputCurrent: 5,
-      switchingFrequency: 200e3,
-      rippleFraction: 0.30,
-      diodeForwardVoltage: diodeDrop,
-      operatingInputVoltage: 18,
-      operatingLoadPercent: 100,
-      selectedInductance: 10e-6,
-    );
+          inputVoltageMin: 18,
+          inputVoltageMax: 36,
+          outputVoltage: 12,
+          outputCurrent: 5,
+          switchingFrequency: 200e3,
+          rippleFraction: 0.30,
+          diodeForwardVoltage: diodeDrop,
+          operatingInputVoltage: 18,
+          operatingLoadPercent: 100,
+          selectedInductance: 10e-6,
+        );
 
     for (final diodeDrop in [
       double.nan,
@@ -829,7 +841,8 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-  test('Buck preserves PSD5 calculations before core range and duty checks', () {
+  test('Buck preserves PSD5 calculations before core range and duty checks',
+      () {
     final zeroMinimum = engine.calculate(
       const BuckInputs(
         inputVoltageMin: 0,
@@ -964,7 +977,9 @@ void main() {
     expect(zeroCurrent.values['inputPower'], 0);
   });
 
-  test('Buck reports PSD5 upper input, current, and frequency limits after calculating', () {
+  test(
+      'Buck reports PSD5 upper input, current, and frequency limits after calculating',
+      () {
     final highMaximumInput = engine.calculate(
       const BuckInputs(
         inputVoltageMin: 18,
@@ -1118,7 +1133,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('Buck blocks negative automatic inductance for reversed Vin bounds below Vout', () {
+  test(
+      'Buck blocks negative automatic inductance for reversed Vin bounds below Vout',
+      () {
     // Buck.calcMinInductance() in the original Java source and JAR bytecode
     // returns a negative Lmin when Vin(max) < Vout. PSD5 keeps that design
     // label separate from the selected inductor; the Flutter automatic-L

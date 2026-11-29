@@ -3,7 +3,9 @@ import 'package:psd/topologies/buck/buck_engine.dart';
 import 'package:psd/topologies/buck/buck_inputs.dart';
 
 void main() {
-  test('Buck preserves PSD5 results for an extremely small positive selected inductor', () {
+  test(
+      'Buck preserves PSD5 results for an extremely small positive selected inductor',
+      () {
     const input = BuckInputs(
       inputVoltageMin: 18,
       inputVoltageMax: 36,
@@ -99,7 +101,9 @@ void main() {
     );
   });
 
-  test('Buck preserves PSD5 underflow and NaN results at the smallest positive inductor', () {
+  test(
+      'Buck preserves PSD5 underflow and NaN results at the smallest positive inductor',
+      () {
     const input = BuckInputs(
       inputVoltageMin: 18,
       inputVoltageMax: 36,
@@ -155,7 +159,9 @@ void main() {
     );
   });
 
-  test('Buck retains PSD5 numeric results for invalid ripple targets with a positive custom inductor', () {
+  test(
+      'Buck retains PSD5 numeric results for invalid ripple targets with a positive custom inductor',
+      () {
     // These are fixed values read after two calculate() calls on the
     // original Buck class in PSD5.jar under OpenJDK 21. The selected
     // Swing inductance is 10 µH; all other inputs match the fixture below.

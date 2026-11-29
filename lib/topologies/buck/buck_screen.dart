@@ -66,19 +66,18 @@ class _BuckScreenState extends State<BuckScreen> {
   }
 
   BuckInputs get _input => BuckInputs(
-    inputVoltageMin: _v('vinMin'),
-    inputVoltageMax: _v('vinMax'),
-    outputVoltage: _v('vout'),
-    outputCurrent: _v('iout'),
-    switchingFrequency: Units.kiloToBase(_v('fsw')),
-    rippleFraction: _v('ripple') / 100,
-    diodeForwardVoltage: _v('vf'),
-    operatingInputVoltage: _v('vinOperating'),
-    operatingLoadPercent: _operatingLoadPercent,
-    selectedInductance: _customInductance
-        ? Units.microToBase(_v('inductance'))
-        : null,
-  );
+        inputVoltageMin: _v('vinMin'),
+        inputVoltageMax: _v('vinMax'),
+        outputVoltage: _v('vout'),
+        outputCurrent: _v('iout'),
+        switchingFrequency: Units.kiloToBase(_v('fsw')),
+        rippleFraction: _v('ripple') / 100,
+        diodeForwardVoltage: _v('vf'),
+        operatingInputVoltage: _v('vinOperating'),
+        operatingLoadPercent: _operatingLoadPercent,
+        selectedInductance:
+            _customInductance ? Units.microToBase(_v('inductance')) : null,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -101,18 +100,16 @@ class _BuckScreenState extends State<BuckScreen> {
     final actualRippleExceedsTarget = result.warnings.contains(
       'Actual inductor ripple exceeds the requested ripple target.',
     );
-    final rippleWarning =
-        actualRippleExceedsTarget ||
+    final rippleWarning = actualRippleExceedsTarget ||
         result.errors.any((error) => error.startsWith('Ripple fraction'));
     final outputAboveMinimumInputWarning =
         input.outputVoltage > input.inputVoltageMin;
     // These two predicates reproduce checkMinMaxVolt() and checkMaxVoltage()
     // separately: an invalid minimum also marks the maximum field, while an
     // over-limit maximum alone marks only the maximum field.
-    final inputMinimumRangeError =
-        !(input.inputVoltageMin > 0 &&
-            input.inputVoltageMin <= 10000 &&
-            input.inputVoltageMin <= input.inputVoltageMax);
+    final inputMinimumRangeError = !(input.inputVoltageMin > 0 &&
+        input.inputVoltageMin <= 10000 &&
+        input.inputVoltageMin <= input.inputVoltageMax);
     final inputMaximumRangeError =
         !(input.inputVoltageMax > 0 && input.inputVoltageMax <= 10000);
     final inputVoltageMinWarning =
@@ -122,8 +119,7 @@ class _BuckScreenState extends State<BuckScreen> {
     final operatingInputVoltageWarning = result.errors.any(
       (error) => error.startsWith('Operating input voltage'),
     );
-    final outputVoltageWarning =
-        outputAboveMinimumInputWarning ||
+    final outputVoltageWarning = outputAboveMinimumInputWarning ||
         result.errors.any((error) => error.startsWith('Output voltage'));
     final outputCurrentWarning = result.errors.any(
       (error) => error.startsWith('Output current'),
@@ -134,8 +130,7 @@ class _BuckScreenState extends State<BuckScreen> {
     final dutyCycleWarning = result.errors.contains(
       'Buck duty cycle must not exceed 100% at the selected operating point.',
     );
-    final synchronizedWaveformValuesFinite =
-        hasResults &&
+    final synchronizedWaveformValuesFinite = hasResults &&
         [
           'operatingOutputCurrent',
           'rippleCurrent',
@@ -145,8 +140,7 @@ class _BuckScreenState extends State<BuckScreen> {
           'idleFraction',
           'operatingInputVoltage',
         ].every((key) => result.values[key]?.isFinite ?? false);
-    final canRenderSynchronizedWaveforms =
-        synchronizedWaveformValuesFinite &&
+    final canRenderSynchronizedWaveforms = synchronizedWaveformValuesFinite &&
         result.values['dutyCycle']! >= 0 &&
         result.values['dutyCycle']! <= 1 &&
         result.values['onFraction']! >= 0 &&
@@ -154,20 +148,24 @@ class _BuckScreenState extends State<BuckScreen> {
         result.values['idleFraction']! >= 0;
     final synchronizedWaveformUnavailableMessage =
         synchronizedWaveformValuesFinite
-        ? s.waveformUnavailableForInvalidTiming
-        : s.waveformUnavailableForNonFiniteResults;
+            ? s.waveformUnavailableForInvalidTiming
+            : s.waveformUnavailableForNonFiniteResults;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
       children: [
         Text(
           s.buckConverter,
-          style: Theme.of(context).textTheme.headlineSmall
+          style: Theme.of(context)
+              .textTheme
+              .headlineSmall
               ?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 4),
         Text(
           s.buckDescription,
-          style: Theme.of(context).textTheme.bodyMedium
+          style: Theme.of(context)
+              .textTheme
+              .bodyMedium
               ?.copyWith(color: Colors.black54),
         ),
         const SizedBox(height: 16),
@@ -278,9 +276,8 @@ class _BuckScreenState extends State<BuckScreen> {
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .tertiaryContainer,
+                          color:
+                              Theme.of(context).colorScheme.tertiaryContainer,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
@@ -544,144 +541,150 @@ class _BuckScreenState extends State<BuckScreen> {
     List<String> errors,
     List<String> warnings,
     AppStrings strings,
-  ) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      for (final warning in warnings)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Text(
-            strings.localizeBuckWarning(warning),
-            style: TextStyle(color: Theme.of(context).colorScheme.tertiary),
-          ),
-        ),
-      for (final error in errors)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Text(
-            strings.localizeBuckError(error),
-            style: const TextStyle(color: Colors.red),
-          ),
-        ),
-    ],
-  );
+  ) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final warning in warnings)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                strings.localizeBuckWarning(warning),
+                style: TextStyle(color: Theme.of(context).colorScheme.tertiary),
+              ),
+            ),
+          for (final error in errors)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                strings.localizeBuckError(error),
+                style: const TextStyle(color: Colors.red),
+              ),
+            ),
+        ],
+      );
 
   Widget _field(
     String label,
     String key,
     String unit, {
     bool warning = false,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: LayoutBuilder(
-      builder: (context, constraints) {
-        final theme = Theme.of(context);
-        final input = TextField(
-          controller: _controllers[key],
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          textAlign: TextAlign.end,
-          style: warning ? TextStyle(color: theme.colorScheme.onError) : null,
-          decoration: InputDecoration(
-            suffixText: unit,
-            isDense: true,
-            filled: warning,
-            fillColor: warning ? theme.colorScheme.error : null,
-            suffixStyle: warning
-                ? TextStyle(color: theme.colorScheme.onError)
-                : null,
-          ),
-          onChanged: (_) => setState(() {}),
-        );
-        if (constraints.maxWidth < 380) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [Text(label), const SizedBox(height: 5), input],
-          );
-        }
-        return Row(
-          children: [
-            Expanded(flex: 5, child: Text(label)),
-            const SizedBox(width: 12),
-            Expanded(flex: 4, child: input),
-          ],
-        );
-      },
-    ),
-  );
+  }) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final theme = Theme.of(context);
+            final input = TextField(
+              controller: _controllers[key],
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              textAlign: TextAlign.end,
+              style:
+                  warning ? TextStyle(color: theme.colorScheme.onError) : null,
+              decoration: InputDecoration(
+                suffixText: unit,
+                isDense: true,
+                filled: warning,
+                fillColor: warning ? theme.colorScheme.error : null,
+                suffixStyle: warning
+                    ? TextStyle(color: theme.colorScheme.onError)
+                    : null,
+              ),
+              onChanged: (_) => setState(() {}),
+            );
+            if (constraints.maxWidth < 380) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [Text(label), const SizedBox(height: 5), input],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(flex: 5, child: Text(label)),
+                const SizedBox(width: 12),
+                Expanded(flex: 4, child: input),
+              ],
+            );
+          },
+        ),
+      );
 
   Widget _panel(String title, Widget child) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              ),
+              const SizedBox(height: 12),
+              child,
+            ],
           ),
-          const SizedBox(height: 12),
-          child,
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 
   Widget _sectionTitle(String title) => Padding(
-    padding: const EdgeInsets.only(top: 4, bottom: 6),
-    child: Text(
-      title,
-      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-        fontWeight: FontWeight.bold,
-        color: Theme.of(context).colorScheme.primary,
-      ),
-    ),
-  );
+        padding: const EdgeInsets.only(top: 4, bottom: 6),
+        child: Text(
+          title,
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+        ),
+      );
 
   Widget _result(
     String label,
     String value, {
     bool emphasize = false,
     bool warning = false,
-  }) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
-    child: LayoutBuilder(
-      builder: (context, constraints) {
-        final colors = Theme.of(context).colorScheme;
-        final valueText = Text(
-          value,
-          textAlign: TextAlign.end,
-          softWrap: true,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: warning
-                ? colors.error
-                : emphasize
-                ? colors.primary
-                : null,
-          ),
-        );
-        if (constraints.maxWidth < 340) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(label),
-              const SizedBox(height: 3),
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: valueText,
+  }) =>
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final colors = Theme.of(context).colorScheme;
+            final valueText = Text(
+              value,
+              textAlign: TextAlign.end,
+              softWrap: true,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: warning
+                    ? colors.error
+                    : emphasize
+                        ? colors.primary
+                        : null,
               ),
-            ],
-          );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(flex: 5, child: Text(label, softWrap: true)),
-            const SizedBox(width: 10),
-            Expanded(flex: 4, child: valueText),
-          ],
-        );
-      },
-    ),
-  );
+            );
+            if (constraints.maxWidth < 340) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(label),
+                  const SizedBox(height: 3),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: valueText,
+                  ),
+                ],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 5, child: Text(label, softWrap: true)),
+                const SizedBox(width: 10),
+                Expanded(flex: 4, child: valueText),
+              ],
+            );
+          },
+        ),
+      );
 }

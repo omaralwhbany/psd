@@ -5,7 +5,9 @@ import 'package:psd/topologies/buck/buck_inputs.dart';
 void main() {
   const engine = BuckEngine();
 
-  test('Buck input-capacitor RMS matches settled PSD5 CCM runtime after stale-iin pass', () {
+  test(
+      'Buck input-capacitor RMS matches settled PSD5 CCM runtime after stale-iin pass',
+      () {
     const input = BuckInputs(
       inputVoltageMin: 18,
       inputVoltageMax: 36,
@@ -38,7 +40,9 @@ void main() {
     );
   });
 
-  test('Buck input-capacitor RMS matches settled PSD5 DCM runtime after stale-iin pass', () {
+  test(
+      'Buck input-capacitor RMS matches settled PSD5 DCM runtime after stale-iin pass',
+      () {
     const input = BuckInputs(
       inputVoltageMin: 9,
       inputVoltageMax: 16,

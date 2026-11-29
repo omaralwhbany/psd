@@ -131,11 +131,14 @@ class AppStrings {
   String localizeBuckWarning(String warning) {
     if (!isArabic) return warning;
     const translations = <String, String>{
-      'PSD5 flags output voltage and minimum input voltage when output voltage exceeds minimum input voltage.': 'وفق سلوك PSD5 الأصلي، يتم تمييز جهد الخرج وأقل جهد دخل عندما يتجاوز جهد الخرج أقل جهد دخل.',
+      'PSD5 flags output voltage and minimum input voltage when output voltage exceeds minimum input voltage.':
+          'وفق سلوك PSD5 الأصلي، يتم تمييز جهد الخرج وأقل جهد دخل عندما يتجاوز جهد الخرج أقل جهد دخل.',
       'Actual inductor ripple exceeds the requested ripple target.':
           'تموج تيار الملف الفعلي يتجاوز حد التموج المطلوب.',
-      'PSD5 flags OFF time and selected inductance when OFF time is negative.': 'وفق فحص PSD5 الأصلي، يتم تمييز زمن الفصل والمحاثة المختارة عندما يكون زمن الفصل سالباً.',
-      'PSD5 flags ON time and switching period when switching frequency is below ON time.': 'وفق فحص PSD5 الأصلي، يتم تمييز زمن التوصيل وزمن الدورة عندما يكون التردد أقل من زمن التوصيل.',
+      'PSD5 flags OFF time and selected inductance when OFF time is negative.':
+          'وفق فحص PSD5 الأصلي، يتم تمييز زمن الفصل والمحاثة المختارة عندما يكون زمن الفصل سالباً.',
+      'PSD5 flags ON time and switching period when switching frequency is below ON time.':
+          'وفق فحص PSD5 الأصلي، يتم تمييز زمن التوصيل وزمن الدورة عندما يكون التردد أقل من زمن التوصيل.',
     };
     return translations[warning] ?? warning;
   }
@@ -177,11 +180,16 @@ class AppStrings {
           'يجب أن تكون قيمة المحاثة المختارة أكبر من صفر.',
       'Selected inductance must not exceed 2200 µH.':
           'يجب ألا تتجاوز المحاثة المختارة 2200 ميكروهنري.',
-      'Buck duty cycle must not exceed 100% at the selected operating point.': 'نسبة تشغيل المحول الخافض لا يمكن أن تتجاوز 100% عند نقطة التشغيل المحددة.',
-      'The selected inductance does not produce a valid Buck DCM cycle at this operating point.': 'قيمة المحاثة المختارة لا تنتج دورة تشغيل DCM صالحة عند نقطة التشغيل هذه.',
-      'Automatic inductance is zero at the 100% duty boundary; choose a positive custom inductance.': 'عند حد التشغيل بنسبة 100% تكون المحاثة المحسوبة تلقائياً صفراً؛ اختر محاثة مخصصة موجبة.',
-      'Automatic inductance is not finite for the requested ripple target; choose a finite custom inductance.': 'تعذّر حساب محاثة تلقائية محدودة عند نسبة التموج المطلوبة؛ اختر قيمة محاثة مخصصة محدودة.',
-      'Automatic inductance is negative for the selected input range; choose a positive custom inductance.': 'المحاثة التلقائية سالبة بسبب مجال جهد الدخل المحدد؛ اختر محاثة مخصصة موجبة.',
+      'Buck duty cycle must not exceed 100% at the selected operating point.':
+          'نسبة تشغيل المحول الخافض لا يمكن أن تتجاوز 100% عند نقطة التشغيل المحددة.',
+      'The selected inductance does not produce a valid Buck DCM cycle at this operating point.':
+          'قيمة المحاثة المختارة لا تنتج دورة تشغيل DCM صالحة عند نقطة التشغيل هذه.',
+      'Automatic inductance is zero at the 100% duty boundary; choose a positive custom inductance.':
+          'عند حد التشغيل بنسبة 100% تكون المحاثة المحسوبة تلقائياً صفراً؛ اختر محاثة مخصصة موجبة.',
+      'Automatic inductance is not finite for the requested ripple target; choose a finite custom inductance.':
+          'تعذّر حساب محاثة تلقائية محدودة عند نسبة التموج المطلوبة؛ اختر قيمة محاثة مخصصة محدودة.',
+      'Automatic inductance is negative for the selected input range; choose a positive custom inductance.':
+          'المحاثة التلقائية سالبة بسبب مجال جهد الدخل المحدد؛ اختر محاثة مخصصة موجبة.',
     };
     return translations[error] ?? error;
   }

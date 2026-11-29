@@ -91,18 +91,17 @@ class BuckDeviceMetrics {
   // Six fractional digits mean 0.9999995 rounds to 1.00, so it uses V/A.
   double get voltageScale =>
       [minimumVoltage, maximumVoltage].every(buckJavaGraphLabelKeepsMilliPrefix)
-      ? 1000
-      : 1;
-  double get currentScale =>
-      [
+          ? 1000
+          : 1;
+  double get currentScale => [
         minimumCurrent,
         maximumCurrent,
         rmsCurrent,
         averageCurrent,
         acCurrent,
       ].every(buckJavaGraphLabelKeepsMilliPrefix)
-      ? 1000
-      : 1;
+          ? 1000
+          : 1;
 }
 
 class BuckDeviceWaveform {
@@ -282,15 +281,16 @@ class BuckWaveformSet {
       required double rmsI,
       required double averageI,
       bool clampAc = false,
-    }) => BuckDeviceMetrics(
-      minimumVoltage: minV,
-      maximumVoltage: maxV,
-      minimumCurrent: minI,
-      maximumCurrent: maxI,
-      rmsCurrent: rmsI,
-      averageCurrent: averageI,
-      acCurrent: acCurrent(rmsI, averageI, clampBelowAverage: clampAc),
-    );
+    }) =>
+        BuckDeviceMetrics(
+          minimumVoltage: minV,
+          maximumVoltage: maxV,
+          minimumCurrent: minI,
+          maximumCurrent: maxI,
+          rmsCurrent: rmsI,
+          averageCurrent: averageI,
+          acCurrent: acCurrent(rmsI, averageI, clampBelowAverage: clampAc),
+        );
 
     final inputCapMetrics = metrics(
       minV: values['inputCapacitorVoltageMin']!,
@@ -694,8 +694,8 @@ class BuckGraphTraceGeometry {
     required this.plotBottom,
     required double Function(double) mapX,
     required double Function(double) mapY,
-  }) : _mapX = mapX,
-       _mapY = mapY;
+  })  : _mapX = mapX,
+        _mapY = mapY;
 
   /// The exact coordinates passed to the trace Path by the device painter.
   final List<Offset> tracePoints;
@@ -731,9 +731,8 @@ BuckGraphTraceGeometry? buildBuckGraphTraceGeometry({
   final plotBottom = size.height - bottom;
   if (plotRight <= left || plotBottom <= top) return null;
 
-  final values = points
-      .map((point) => point.value * scale)
-      .toList(growable: false);
+  final values =
+      points.map((point) => point.value * scale).toList(growable: false);
   // GraphPanel initializes each bound from the first sample and only
   // replaces it after a strict comparison. This preserves its NaN behavior:
   // a first NaN pins the bounds, while later NaN samples are ignored.
