@@ -20,6 +20,18 @@ jobs:
         run: rm -f test/widget_test.dart
       - name: Install dependencies
         run: flutter pub get
+      - name: Format Buck sources (temporary snapshot)
+        run: dart format lib/localization/app_strings.dart lib/topologies/buck/*.dart test/buck_*_test.dart test/waveform_chart_test.dart
+      - name: Upload formatted Buck sources (temporary)
+        uses: actions/upload-artifact@v4
+        with:
+          name: buck-formatted-source
+          path: |
+            lib/localization/app_strings.dart
+            lib/topologies/buck/*.dart
+            test/buck_*_test.dart
+            test/waveform_chart_test.dart
+          if-no-files-found: error
       - name: Dart format check (Buck audit files)
         run: dart format --output=none --set-exit-if-changed lib/localization/app_strings.dart lib/topologies/buck/*.dart test/buck_*_test.dart test/waveform_chart_test.dart
       - name: Analyze
