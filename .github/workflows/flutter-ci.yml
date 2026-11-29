@@ -7,10 +7,37 @@ on:
     branches: [main]
 
 jobs:
+  format_buck:
+    if: ${{ github.event_name == 'pull_request' && github.head_ref == 'maintenance/buck-integrated-validation-2026-11-29' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+      - name: Format Buck sources and regression tests
+        run: dart format lib/localization/app_strings.dart lib/topologies/buck/*.dart test/buck_*_test.dart test/waveform_chart_test.dart
+      - name: Commit formatter changes to integration branch
+        run: |
+          if ! git diff --quiet -- lib/localization/app_strings.dart lib/topologies/buck test/buck_*_test.dart test/waveform_chart_test.dart; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add lib/localization/app_strings.dart lib/topologies/buck test/buck_*_test.dart test/waveform_chart_test.dart
+            git commit -m "Format Buck sources and regression tests"
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          fi
   test:
+    needs: format_buck
+    if: ${{ always() && (needs.format_buck.result == 'success' || needs.format_buck.result == 'skipped') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref == 'maintenance/buck-integrated-validation-2026-11-29' ? github.event.pull_request.head.ref : github.sha }}
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.9'
@@ -20,18 +47,6 @@ jobs:
         run: rm -f test/widget_test.dart
       - name: Install dependencies
         run: flutter pub get
-      - name: Format Buck sources (temporary snapshot)
-        run: dart format lib/localization/app_strings.dart lib/topologies/buck/*.dart test/buck_*_test.dart test/waveform_chart_test.dart
-      - name: Upload formatted Buck sources (temporary)
-        uses: actions/upload-artifact@v4
-        with:
-          name: buck-formatted-source
-          path: |
-            lib/localization/app_strings.dart
-            lib/topologies/buck/*.dart
-            test/buck_*_test.dart
-            test/waveform_chart_test.dart
-          if-no-files-found: error
       - name: Dart format check (Buck audit files)
         run: dart format --output=none --set-exit-if-changed lib/localization/app_strings.dart lib/topologies/buck/*.dart test/buck_*_test.dart test/waveform_chart_test.dart
       - name: Analyze
