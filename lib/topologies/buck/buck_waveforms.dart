@@ -648,6 +648,126 @@ int _javaGraphPanelInt(double value) {
   return value.truncate();
 }
 
+@visibleForTesting
+class BuckGraphTraceGeometry {
+  BuckGraphTraceGeometry({
+    required this.tracePoints,
+    required this.minimumValue,
+    required this.maximumValue,
+    required this.timeRange,
+    required this.plotLeft,
+    required this.plotRight,
+    required this.plotTop,
+    required this.plotBottom,
+    required double Function(double) mapX,
+    required double Function(double) mapY,
+  })  : _mapX = mapX,
+        _mapY = mapY;
+
+  /// The exact coordinates passed to the trace Path by the device painter.
+  final List<Offset> tracePoints;
+  final double minimumValue;
+  final double maximumValue;
+  final BuckGraphTimeRange timeRange;
+  final double plotLeft;
+  final double plotRight;
+  final double plotTop;
+  final double plotBottom;
+  final double Function(double) _mapX;
+  final double Function(double) _mapY;
+
+  double xFor(double timeMicroseconds) => _mapX(timeMicroseconds);
+  double yFor(double value) => _mapY(value);
+  double get zeroY => yFor(0);
+}
+
+/// Builds the same trace geometry consumed by [_BuckTracePainter].
+///
+/// Keeping the source-sensitive coordinate mapping separate from rasterization
+/// lets tests assert the actual Path vertices without calling Picture.toImage,
+/// which can stall when a trace contains exceptional coordinates.
+@visibleForTesting
+BuckGraphTraceGeometry? buildBuckGraphTraceGeometry({
+  required List<BuckWaveformPoint> points,
+  required double scale,
+  required Size size,
+}) {
+  if (points.length < 2 || size.width <= 0 || size.height <= 0) return null;
+  const left = 31.0, right = 5.0, top = 7.0, bottom = 19.0;
+  final plotRight = size.width - right;
+  final plotBottom = size.height - bottom;
+  if (plotRight <= left || plotBottom <= top) return null;
+
+  final values =
+      points.map((point) => point.value * scale).toList(growable: false);
+  // GraphPanel initializes each bound from the first sample and only
+  // replaces it after a strict comparison. This preserves its NaN behavior:
+  // a first NaN pins the bounds, while later NaN samples are ignored.
+  var minValue = values.first;
+  var maxValue = values.first;
+  for (final value in values.skip(1)) {
+    if (minValue > value) minValue = value;
+    if (maxValue < value) maxValue = value;
+  }
+  if (minValue > 0) minValue = 0;
+  if (maxValue < 0) maxValue = 0;
+  final valueSpan = maxValue - minValue;
+  // GraphPanel scans every retained point for both x-axis extrema. The
+  // fixed 1 ns edge offsets can make early samples negative when ton < 1 ns.
+  final timeRange = BuckGraphTimeRange.fromPoints(points);
+  final plotWidth = plotRight - left;
+  final plotHeight = plotBottom - top;
+
+  double x(double time) {
+    final fallback = buckJavaGraphPanelFallbackX(
+      value: time,
+      minimum: timeRange.minimumMicroseconds,
+      maximum: timeRange.maximumMicroseconds,
+      plotLeft: left,
+      plotWidth: plotWidth,
+    );
+    if (fallback != null) return fallback;
+    final mapped = left + timeRange.graphPanelXOffset(time, plotWidth);
+    return mapped.isFinite ? mapped : 0;
+  }
+
+  double y(double value) {
+    // GraphPanel uses height / abs(maxY - minY), then Java's d2i cast for
+    // the baseline and every plotted y coordinate. Preserve those fallback
+    // coordinates when a finite input creates an infinite range or when a
+    // waveform contains NaN/Infinity.
+    final fallback = buckJavaGraphPanelFallbackY(
+      value: value,
+      minimum: minValue,
+      maximum: maxValue,
+      plotTop: top,
+      plotBottom: plotBottom,
+    );
+    if (fallback != null) return fallback;
+    return valueSpan == 0
+        ? plotBottom
+        : plotBottom - (value - minValue) / valueSpan * plotHeight;
+  }
+
+  final tracePoints = List<Offset>.unmodifiable(
+    points.map(
+      (point) => Offset(x(point.timeMicroseconds), y(point.value * scale)),
+    ),
+  );
+  return BuckGraphTraceGeometry(
+    tracePoints: tracePoints,
+    minimumValue: minValue,
+    maximumValue: maxValue,
+    timeRange: timeRange,
+    plotLeft: left,
+    plotRight: plotRight,
+    plotTop: top,
+    plotBottom: plotBottom,
+    mapX: x,
+    mapY: y,
+  );
+}
+
 class _BuckTracePainter extends CustomPainter {
   const _BuckTracePainter({
     required this.points,
@@ -664,68 +784,26 @@ class _BuckTracePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (points.length < 2 || size.width <= 0 || size.height <= 0) return;
-    const left = 31.0, right = 5.0, top = 7.0, bottom = 19.0;
-    final plotRight = size.width - right;
-    final plotBottom = size.height - bottom;
-    if (plotRight <= left || plotBottom <= top) return;
-
-    final values =
-        points.map((point) => point.value * scale).toList(growable: false);
-    // GraphPanel initializes each bound from the first sample and only
-    // replaces it after a strict comparison. This preserves its NaN behavior:
-    // a first NaN pins the bounds, while later NaN samples are ignored.
-    var minValue = values.first;
-    var maxValue = values.first;
-    for (final value in values.skip(1)) {
-      if (minValue > value) minValue = value;
-      if (maxValue < value) maxValue = value;
-    }
-    if (minValue > 0) minValue = 0;
-    if (maxValue < 0) maxValue = 0;
-    final valueSpan = maxValue - minValue;
-    // GraphPanel scans every retained point for both x-axis extrema. The
-    // fixed 1 ns edge offsets can make early samples negative when ton < 1 ns.
-    final timeRange = BuckGraphTimeRange.fromPoints(points);
+    final geometry = buildBuckGraphTraceGeometry(
+      points: points,
+      scale: scale,
+      size: size,
+    );
+    if (geometry == null) return;
+    final left = geometry.plotLeft;
+    final plotRight = geometry.plotRight;
+    final top = geometry.plotTop;
+    final plotBottom = geometry.plotBottom;
+    final minValue = geometry.minimumValue;
+    final maxValue = geometry.maximumValue;
+    final timeRange = geometry.timeRange;
     final timeMax = timeRange.maximumMicroseconds;
-
-    double x(double time) {
-      final fallback = buckJavaGraphPanelFallbackX(
-        value: time,
-        minimum: timeRange.minimumMicroseconds,
-        maximum: timeRange.maximumMicroseconds,
-        plotLeft: left,
-        plotWidth: plotRight - left,
-      );
-      if (fallback != null) return fallback;
-      final mapped = left + timeRange.graphPanelXOffset(time, plotRight - left);
-      return mapped.isFinite ? mapped : 0;
-    }
-
-    double y(double value) {
-      // GraphPanel uses height / abs(maxY - minY), then Java's d2i cast for
-      // the baseline and every plotted y coordinate. Preserve those fallback
-      // coordinates when a finite input creates an infinite range or when a
-      // waveform contains NaN/Infinity.
-      final fallback = buckJavaGraphPanelFallbackY(
-        value: value,
-        minimum: minValue,
-        maximum: maxValue,
-        plotTop: top,
-        plotBottom: plotBottom,
-      );
-      if (fallback != null) return fallback;
-      return valueSpan == 0
-          ? plotBottom
-          : plotBottom - (value - minValue) / valueSpan * (plotBottom - top);
-    }
-
-    final zeroY = y(0);
+    final zeroY = geometry.zeroY;
 
     final axis = Paint()
       ..color = gridColor
       ..strokeWidth = 0.7;
-    canvas.drawLine(const Offset(left, top), Offset(left, plotBottom), axis);
+    canvas.drawLine(Offset(left, top), Offset(left, plotBottom), axis);
     canvas.drawLine(Offset(left, zeroY), Offset(plotRight, zeroY), axis);
 
     final textStyle = TextStyle(color: textColor, fontSize: 8);
@@ -734,8 +812,10 @@ class _BuckTracePainter extends CustomPainter {
         text: TextSpan(text: text, style: textStyle),
         textDirection: TextDirection.ltr,
       )..layout(maxWidth: left - 5);
-      painter.paint(canvas,
-          Offset(left - painter.width - 4, baselineY - painter.height / 2));
+      painter.paint(
+        canvas,
+        Offset(left - painter.width - 4, baselineY - painter.height / 2),
+      );
     }
 
     final middleValue = maxValue / 2;
@@ -748,17 +828,18 @@ class _BuckTracePainter extends CustomPainter {
     var lastLabelRight = -1000.0;
     for (final index in [0, 6, 12, 18]) {
       if (index >= points.length) continue;
-      final px = x(points[index].timeMicroseconds);
+      final px = geometry.xFor(points[index].timeMicroseconds);
       canvas.drawLine(Offset(px, zeroY - 4), Offset(px, zeroY + 4), axis);
       final painter = TextPainter(
         text: TextSpan(
-            text: buckJavaGraphPanelAxisLabel(
-              timeRange.graphPanelTickLabelValue(
-                points[index].timeMicroseconds,
-                plotRight - left,
-              ),
+          text: buckJavaGraphPanelAxisLabel(
+            timeRange.graphPanelTickLabelValue(
+              points[index].timeMicroseconds,
+              plotRight - left,
             ),
-            style: textStyle),
+          ),
+          style: textStyle,
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       final start = px - painter.width / 2;
@@ -779,17 +860,21 @@ class _BuckTracePainter extends CustomPainter {
     }
 
     final path = Path()
-      ..moveTo(x(points.first.timeMicroseconds), y(points.first.value * scale));
-    for (final point in points.skip(1)) {
-      path.lineTo(x(point.timeMicroseconds), y(point.value * scale));
+      ..moveTo(
+        geometry.tracePoints.first.dx,
+        geometry.tracePoints.first.dy,
+      );
+    for (final point in geometry.tracePoints.skip(1)) {
+      path.lineTo(point.dx, point.dy);
     }
     canvas.drawPath(
-        path,
-        Paint()
-          ..color = color
-          ..strokeWidth = 1.8
-          ..style = PaintingStyle.stroke
-          ..strokeJoin = StrokeJoin.round);
+      path,
+      Paint()
+        ..color = color
+        ..strokeWidth = 1.8
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round,
+    );
   }
 
   @override

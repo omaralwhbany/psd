@@ -155,6 +155,67 @@ void main() {
       expect(find.text('المقياس الزمني (µs)'), findsNWidgets(10));
       expect(tester.takeException(), isNull);
 
+      // Assert the trace vertices that the painters actually send to Path.
+      // These expectations follow GraphPanel's zero-inclusive bounds, strict
+      // NaN extrema scan, and JVM d2i fallback; no rasterization is required.
+      final geometryByDevice = <String, BuckGraphTraceGeometry>{};
+      for (final device in waveforms.devices) {
+        for (final samples in [device.voltage, device.current]) {
+          final geometry = buildBuckGraphTraceGeometry(
+            points: samples,
+            scale: 1,
+            size: const Size(220, 75),
+          );
+          expect(geometry, isNotNull, reason: device.id);
+          expect(
+            geometry!.tracePoints,
+            hasLength(20),
+            reason: '${device.id} retained graph samples',
+          );
+          expect(
+            geometry.tracePoints.every(
+              (point) => point.dx.isFinite && point.dy.isFinite,
+            ),
+            isTrue,
+            reason: '${device.id} finite Canvas vertices',
+          );
+          geometryByDevice.putIfAbsent(device.id, () => geometry);
+        }
+      }
+
+      // Input capacitor: a later NaN time narrows to x=0, while the
+      // positive-infinity sample narrows to y=0. Finite samples remain on
+      // the zero baseline at the bottom of the plot.
+      final inputCap = geometryByDevice['inputCapacitor']!;
+      expect(inputCap.tracePoints.first, const Offset(31, 56));
+      expect(inputCap.tracePoints[7].dx, 0);
+      expect(inputCap.tracePoints[9].dy, 0);
+
+      // MOSFET: a first NaN time pins both scanned x bounds, so every
+      // plotted x coordinate narrows to zero; finite y values remain mapped.
+      final mosfet = geometryByDevice['mosfet']!;
+      expect(mosfet.tracePoints.first, const Offset(0, 31.5));
+      expect(mosfet.tracePoints[1].dx, 0);
+
+      // Inductor: a first NaN y value pins both y bounds, so all y
+      // coordinates narrow to zero even though x coordinates remain finite.
+      final inductor = geometryByDevice['inductor']!;
+      expect(inductor.tracePoints.first, const Offset(31, 0));
+      expect(inductor.tracePoints[1].dy, 0);
+
+      // Diode: a later negative-infinity minimum makes the y mapping zero;
+      // Java's NaN-to-int conversion keeps the plotted coordinates finite.
+      final diode = geometryByDevice['diode']!;
+      expect(diode.tracePoints.first.dy, 0);
+      expect(diode.tracePoints[9].dy, 0);
+
+      // Output capacitor: a later NaN sample is ignored by the extrema scan
+      // but its own plotted y coordinate narrows to zero.
+      final outputCap = geometryByDevice['outputCapacitor']!;
+      expect(outputCap.tracePoints[8].dy, 31.5);
+      expect(outputCap.tracePoints[9].dy, 0);
+      expect(outputCap.tracePoints[10].dy, 31.5);
+
       for (final chart in charts) {
         final recorder = ui.PictureRecorder();
         final canvas = ui.Canvas(recorder);
