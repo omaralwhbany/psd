@@ -1207,3 +1207,31 @@ This is a graph-label parity correction only. It does not change any Buck
 calculation, RMS/average value, stress equation, or waveform sample. The
 runtime evidence above is from the original Java methods in `PSD5.jar`, not
 from executing Flutter.
+
+## 2026-11-29: original TI startup point versus the Flutter preset
+
+The original `Buck` constructor was executed from `PSD5.jar` under OpenJDK 21.
+Its startup fields were read after construction:
+
+| Input | Original PSD5 startup value |
+|---|---:|
+| Vin minimum | 7 V |
+| Vin maximum | 30 V |
+| Vout | 3.3 V |
+| Iout | 2 A |
+| Switching frequency | 1600 kHz |
+| Inductor ripple target | 50% |
+| Diode forward drop | 0.7 V |
+| Selected inductance | 2.2 µH |
+
+The current Flutter `BuckInputs.defaults()` preset remains different: 18–36 V,
+12 V, 5 A, 200 kHz, 30%, and 0.5 V. The screen starts in automatic-inductance
+mode; its inactive custom-inductance text controller contains 33 µH, but that
+value is not passed as a selected inductance while automatic mode is active.
+
+These are two distinct startup operating points, not interchangeable test
+fixtures. The original-JAR startup oracle uses the explicit PSD5 values; it
+does not assert that the Flutter screen must start at that point. The curated
+Flutter preset is intentionally retained pending an explicit product decision.
+Changing it would alter initial power, Lmin, CCM/DCM classification, component
+stresses, and waveforms. No calculation or default was changed in this audit.
