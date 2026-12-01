@@ -46,3 +46,39 @@ This matches the original source's default 0% slider behavior. It does not claim
 - `PSD5.jar`: `a034c9fe92467342b2d24e2ceb1f734d8ab3227d6acda29ce59570a20a9a925f`
 - `PSD5_java.zip`: `1aa7e32095315684f44746404a4ed06eed9c61b04ee1e82d47c27577e8adbacf`
 - Extracted `Buck.java`: `00718dbe5b172870cb4e31605ef06588669c9cf47c3ff9b7a32751f6e169d47e`
+
+## Selected-inductance microhenry conversion
+
+Buck.getUserModifiedValues() parses the selected-inductance text field in
+microhenries and divides the parsed double by 1000000.0. The matching
+Buck.class bytecode performs ddiv with the 1000000.0 constant. This
+operation is not interchangeable with multiplying by 1e-6 for every
+binary64 input: the two expressions can produce adjacent representable
+values.
+
+A direct OpenJDK 21 execution of the original Buck class, after setting the
+Swing text field and calling calculate() twice, observed:
+
+| Text field (µH) | Original dLout (H) |
+|---:|---:|
+| 33 | 0.000033 |
+| 10 | 0.00001 |
+| 0.1 | 0.00000010000000000000001 |
+
+The previous Flutter screen used the shared Units.microToBase() helper,
+which multiplies by 1e-6. For 33 µH and 10 µH this yields the immediately
+lower binary64 value than the original Java division.
+
+This difference can change the conduction-mode classification at a boundary.
+With Vin=18 V, Vout=12 V, Vf=0.5 V, fs=200 kHz, Iout=0.3071253071253071 A,
+and a 33 µH text entry, the original Java class produces a design ripple of
+0.6142506142506142 A, exactly 2 * Iout, and classifies the point as CCM.
+The multiplication path produces a slightly larger ripple and classifies it
+as DCM.
+
+Flutter now uses the Buck-specific buckMicrohenriesToHenries() helper, which
+divides by 1000000.0 in the original operation order. The shared Units
+helper is unchanged, so no other topology's conversion behavior is affected.
+The new regression includes both direct conversion values and a screen-level
+CCM-boundary test. The Java values above are from the original JAR runtime;
+the test expectations are not calculated by BuckEngine.
