@@ -33,3 +33,8 @@ class BuckInputs {
         diodeForwardVoltage: 0.5,
       );
 }
+
+/// Converts the Buck screen's microhenry text input using PSD5's exact
+/// `value / 1000000.0` operation order.
+double buckMicrohenriesToHenries(double microhenries) =>
+    microhenries / 1000000.0;
