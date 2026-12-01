@@ -16,12 +16,36 @@ void main() {
       // The Flutter screen's absolute Vin field defaults to the minimum; it
       // must not turn an invalid range into a fabricated finite operating point.
       const scenarios = [
-        (label: 'NaN minimum Vin', min: double.nan, max: 36.0),
-        (label: 'NaN maximum Vin', min: 18.0, max: double.nan),
-        (label: 'positive-infinite minimum Vin', min: double.infinity, max: 36.0),
-        (label: 'negative-infinite minimum Vin', min: double.negativeInfinity, max: 36.0),
-        (label: 'positive-infinite maximum Vin', min: 18.0, max: double.infinity),
-        (label: 'negative-infinite maximum Vin', min: 18.0, max: double.negativeInfinity),
+        (
+          label: 'NaN minimum Vin',
+          min: double.nan,
+          max: 36.0,
+        ),
+        (
+          label: 'NaN maximum Vin',
+          min: 18.0,
+          max: double.nan,
+        ),
+        (
+          label: 'positive-infinite minimum Vin',
+          min: double.infinity,
+          max: 36.0,
+        ),
+        (
+          label: 'negative-infinite minimum Vin',
+          min: double.negativeInfinity,
+          max: 36.0,
+        ),
+        (
+          label: 'positive-infinite maximum Vin',
+          min: 18.0,
+          max: double.infinity,
+        ),
+        (
+          label: 'negative-infinite maximum Vin',
+          min: 18.0,
+          max: double.negativeInfinity,
+        ),
       ];
 
       for (final scenario in scenarios) {
