@@ -8,6 +8,71 @@ void main() {
   const engine = BuckEngine();
 
   test(
+    'Buck propagates PSD5 NaN results for non-finite input-voltage endpoints',
+    () {
+      // Fixed classifications observed by executing Buck from PSD5.jar under
+      // OpenJDK 21/Xvfb. WorkingSheet.currentInputVoltage defaults to 0%, so
+      // the source interpolation returns NaN for every non-finite endpoint.
+      // The Flutter screen's absolute Vin field defaults to the minimum; it
+      // must not turn an invalid range into a fabricated finite operating point.
+      const scenarios = [
+        (label: 'NaN minimum Vin', min: double.nan, max: 36.0),
+        (label: 'NaN maximum Vin', min: 18.0, max: double.nan),
+        (label: 'positive-infinite minimum Vin', min: double.infinity, max: 36.0),
+        (label: 'negative-infinite minimum Vin', min: double.negativeInfinity, max: 36.0),
+        (label: 'positive-infinite maximum Vin', min: 18.0, max: double.infinity),
+        (label: 'negative-infinite maximum Vin', min: 18.0, max: double.negativeInfinity),
+      ];
+
+      for (final scenario in scenarios) {
+        final result = engine.calculate(
+          BuckInputs(
+            inputVoltageMin: scenario.min,
+            inputVoltageMax: scenario.max,
+            outputVoltage: 12,
+            outputCurrent: 5,
+            switchingFrequency: 200e3,
+            rippleFraction: 0.30,
+            diodeForwardVoltage: 0.5,
+            operatingInputVoltage: 18,
+            operatingLoadPercent: 100,
+            selectedInductance: 10e-6,
+          ),
+        );
+
+        expect(result.isValid, isFalse, reason: scenario.label);
+        expect(result.errors, isNotEmpty, reason: scenario.label);
+        expect(result.values, isNotEmpty, reason: scenario.label);
+        expect(
+          result.values['operatingInputVoltage']!.isNaN,
+          isTrue,
+          reason: scenario.label,
+        );
+        expect(result.values['isCcm'], 0, reason: scenario.label);
+        expect(
+          result.values['onTime']!.isNaN &&
+              result.values['offTime']!.isNaN &&
+              result.values['idleTime']!.isNaN,
+          isTrue,
+          reason: scenario.label,
+        );
+        expect(result.values['outputPower'], 60, reason: scenario.label);
+        expect(
+          result.values['inputPower']!.isNaN &&
+              result.values['inputAverageCurrent']!.isNaN &&
+              result.values['inductorRmsCurrent']!.isNaN &&
+              result.values['mosfetRmsCurrent']!.isNaN &&
+              result.values['diodeRmsCurrent']!.isNaN &&
+              result.values['inputCapacitorRmsCurrent']!.isNaN &&
+              result.values['outputCapacitorRmsCurrent']!.isNaN,
+          isTrue,
+          reason: scenario.label,
+        );
+      }
+    },
+  );
+
+  test(
       'Buck retains PSD5 results for finite diode drops outside the allowed range',
       () {
     // Fixed values read after two calculate() calls on the original
