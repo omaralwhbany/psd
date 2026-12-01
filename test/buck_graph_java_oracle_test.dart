@@ -209,7 +209,7 @@ void main() {
     }
   });
 
-  for (final caseName in ['ccm', 'dcm', 'boundary', 'duty100']) {
+  for (final caseName in ['ccm', 'dcm', 'boundary', 'duty100', 'overDuty']) {
     test(
       'all five Buck $caseName graph traces match original PSD5.jar runtime',
       () {
@@ -228,7 +228,7 @@ void main() {
           selectedInductance: number('selectedInductance'),
         );
         final result = const BuckEngine().calculate(input);
-        expect(result.isValid, isTrue);
+        expect(result.isValid, caseName != 'overDuty');
         // The boundary fixture uses the first representable inductance on
         // Java's CCM side: its ordered calculation returns exactly 10 A.
         expect(result.values['isCcm'], caseName == 'dcm' ? 0 : 1);
@@ -248,6 +248,16 @@ void main() {
           expect(result.values['diodeRmsCurrent'], 0);
           expect(result.values['inputCapacitorRmsCurrent'], 0);
           expect(result.values['outputCapacitorRmsCurrent'], 0);
+        }
+        if (caseName == 'overDuty') {
+          // PSD5 keeps custom-inductor over-duty values and the negative OFF interval.
+          expect(
+            result.values['dutyCycle'],
+            closeTo(1.1904761904761905, 1e-15),
+          );
+          expect(result.values['offTime'], lessThan(0));
+          expect(result.values['diodeRmsCurrent']!.isNaN, isTrue);
+          expect(result.values['inputCapacitorRmsCurrent']!.isNaN, isTrue);
         }
 
         final actual = BuckWaveformSet.fromCalculation(
@@ -303,11 +313,20 @@ void main() {
             closeTo((expectedCurrentMetrics[1] as num).toDouble(), 1e-5),
             reason: '${device.id} Java maximum current metric',
           );
-          expect(
-            device.metrics.rmsCurrent,
-            closeTo((expectedCurrentMetrics[2] as num).toDouble(), 1e-5),
-            reason: '${device.id} Java RMS current metric',
-          );
+          final expectedRmsCurrent = expectedCurrentMetrics[2];
+          if (expectedRmsCurrent == null) {
+            expect(
+              device.metrics.rmsCurrent.isNaN,
+              isTrue,
+              reason: '${device.id} Java RMS current metric is NaN',
+            );
+          } else {
+            expect(
+              device.metrics.rmsCurrent,
+              closeTo((expectedRmsCurrent as num).toDouble(), 1e-5),
+              reason: '${device.id} Java RMS current metric',
+            );
+          }
           expect(
             device.metrics.averageCurrent,
             closeTo((expectedCurrentMetrics[3] as num).toDouble(), 1e-5),
@@ -331,6 +350,11 @@ void main() {
             // The 1 ns source transition offsets overlap when OFF time is zero;
             // Graph.java retains this non-monotonic point order.
             expect(expectedTimes[5], greaterThan(expectedTimes[6]));
+          }
+          if (caseName == 'overDuty') {
+            // Negative OFF time makes the source's plotted x sequence non-monotonic.
+            expect(expectedTimes[3], greaterThan(expectedTimes[4]));
+            expect(expectedTimes[9], greaterThan(expectedTimes[10]));
           }
 
           for (var index = 0; index < 20; index++) {
