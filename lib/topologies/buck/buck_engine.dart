@@ -118,23 +118,36 @@ class BuckEngine {
         'Diode forward voltage must be between 0 and 5 V.',
       );
     }
-    final vin = input.operatingInputVoltage ?? input.inputVoltageMin;
-    // Buck.java interpolates between the two endpoints even when their order
-    // is invalid; the range error is reported after calculating at that Vin.
-    final operatingVoltageMin = math.min(
-      input.inputVoltageMin,
-      input.inputVoltageMax,
-    );
-    final operatingVoltageMax = math.max(
-      input.inputVoltageMin,
-      input.inputVoltageMax,
-    );
-    if (!vin.isFinite ||
-        vin < operatingVoltageMin ||
-        vin > operatingVoltageMax) {
-      errors.add(
-        'Operating input voltage must be within the input voltage range.',
+    // Buck.java interpolates Vin from a 0..100% slider. The Flutter UI
+    // currently exposes an absolute operating-voltage field instead. At the
+    // source's default 0% slider position, any non-finite endpoint makes
+    // `0 * (VinMax - VinMin) + VinMin` NaN (including 0 * Infinity). Do not
+    // reuse the absolute field to manufacture a finite result for an invalid
+    // range; preserve PSD5's calculate-then-check NaN results.
+    final hasFiniteInputVoltageRange =
+        input.inputVoltageMin.isFinite && input.inputVoltageMax.isFinite;
+    final vin = hasFiniteInputVoltageRange
+        ? input.operatingInputVoltage ?? input.inputVoltageMin
+        : double.nan;
+    if (hasFiniteInputVoltageRange) {
+      // For finite ranges, validate the direct absolute input field against
+      // the ordered endpoints. Non-finite endpoints are handled by the
+      // post-calculation range errors above, not a blocking input error.
+      final operatingVoltageMin = math.min(
+        input.inputVoltageMin,
+        input.inputVoltageMax,
       );
+      final operatingVoltageMax = math.max(
+        input.inputVoltageMin,
+        input.inputVoltageMax,
+      );
+      if (!vin.isFinite ||
+          vin < operatingVoltageMin ||
+          vin > operatingVoltageMax) {
+        errors.add(
+          'Operating input voltage must be within the input voltage range.',
+        );
+      }
     }
     final selected = input.selectedInductance;
     // Buck.checkInductance() executes after actualValues()/general(). Its
