@@ -76,7 +76,7 @@ class _BuckScreenState extends State<BuckScreen> {
         operatingInputVoltage: _v('vinOperating'),
         operatingLoadPercent: _operatingLoadPercent,
         selectedInductance:
-            _customInductance ? Units.microToBase(_v('inductance')) : null,
+            _customInductance ? buckMicrohenriesToHenries(_v('inductance')) : null,
       );
 
   @override
