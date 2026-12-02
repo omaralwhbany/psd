@@ -11,11 +11,13 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(const MaterialApp(
-        locale: Locale('en'),
-        supportedLocales: [Locale('en'), Locale('ar')],
-        home: Scaffold(body: BuckScreen()),
-      ));
+      await tester.pumpWidget(
+        const MaterialApp(
+          locale: Locale('en'),
+          supportedLocales: [Locale('en'), Locale('ar')],
+          home: Scaffold(body: BuckScreen()),
+        ),
+      );
       await tester.pumpAndSettle();
 
       final rippleField = find.byType(TextField).at(6);

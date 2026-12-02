@@ -1,5 +1,9 @@
 name: Flutter CI
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
@@ -11,6 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.9'
@@ -21,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
       - name: Dart format check (Buck audit files)
-        run: dart format --output=none --set-exit-if-changed lib/topologies/buck/buck_engine.dart lib/topologies/buck/buck_schematic.dart lib/topologies/buck/buck_waveforms.dart test/buck_java_rounding_regression_test.dart test/buck_schematic_orientation_test.dart test/buck_graph_java_oracle_test.dart test/buck_infinite_lmin_display_test.dart test/buck_screen_narrow_layout_test.dart test/buck_java_runtime_cycle_regression_test.dart test/buck_tiny_inductor_runtime_test.dart test/buck_tiny_inductor_screen_layout_test.dart
+        run: dart format --output=none --set-exit-if-changed lib/localization/app_strings.dart lib/topologies/buck/*.dart test/buck_*_test.dart test/waveform_chart_test.dart
       - name: Analyze
         run: flutter analyze
       - name: Test
