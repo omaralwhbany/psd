@@ -6,6 +6,7 @@ import 'buck_waveforms.dart';
 import '../../localization/app_strings.dart';
 import 'buck_engine.dart';
 import 'buck_inputs.dart';
+import 'buck_java_decimal_format.dart';
 import 'buck_schematic.dart';
 
 class BuckScreen extends StatefulWidget {
@@ -54,11 +55,12 @@ class _BuckScreenState extends State<BuckScreen> {
 
   // PSD5 DecimalFormat renders non-finite values as "NaN" and "∞".
   // Finite-value precision/rounding remains controlled by each caller.
-  String _formatBuckResult(double value, int fractionDigits) {
-    if (value.isNaN) return 'NaN';
-    if (value.isInfinite) return value.isNegative ? '-∞' : '∞';
-    return value.toStringAsFixed(fractionDigits);
-  }
+  String _formatBuckResult(double value, int fractionDigits) =>
+      formatBuckJavaDecimal(
+        value,
+        minFractionDigits: fractionDigits,
+        maxFractionDigits: fractionDigits,
+      );
 
   // Buck.java displays ON/OFF times in ns below 100 ns, otherwise in µs.
   String _formatTiTime(double seconds) => seconds < 1e-7
