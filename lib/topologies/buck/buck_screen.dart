@@ -52,18 +52,21 @@ class _BuckScreenState extends State<BuckScreen> {
   double _v(String key) =>
       double.tryParse(_controllers[key]!.text.trim()) ?? double.nan;
 
+  // PSD5 DecimalFormat renders non-finite values as "NaN" and "∞".
+  // Finite-value precision/rounding remains controlled by each caller.
+  String _formatBuckResult(double value, int fractionDigits) {
+    if (value.isNaN) return 'NaN';
+    if (value.isInfinite) return value.isNegative ? '-∞' : '∞';
+    return value.toStringAsFixed(fractionDigits);
+  }
+
   // Buck.java displays ON/OFF times in ns below 100 ns, otherwise in µs.
   String _formatTiTime(double seconds) => seconds < 1e-7
-      ? '${(seconds * 1e9).toStringAsFixed(2)} ns'
-      : '${Units.baseToMicro(seconds).toStringAsFixed(2)} µs';
+      ? '${_formatBuckResult(seconds * 1e9, 2)} ns'
+      : '${_formatBuckResult(Units.baseToMicro(seconds), 2)} µs';
 
-  // DecimalFormat("#0.00") in PSD5 displays positive infinity as U+221E.
-  String _formatTiInductance(double henries) {
-    if (henries.isInfinite) {
-      return '${henries.isNegative ? '-' : ''}∞ µH';
-    }
-    return '${Units.baseToMicro(henries).toStringAsFixed(2)} µH';
-  }
+  String _formatTiInductance(double henries) =>
+      '${_formatBuckResult(Units.baseToMicro(henries), 2)} µH';
 
   BuckInputs get _input => BuckInputs(
         inputVoltageMin: _v('vinMin'),
@@ -312,16 +315,16 @@ class _BuckScreenState extends State<BuckScreen> {
                     ),
                     _result(
                       s.operatingOutputCurrent,
-                      '${result.values['operatingOutputCurrent']!.toStringAsFixed(3)} A',
+                      '${_formatBuckResult(result.values['operatingOutputCurrent']!, 3)} A',
                     ),
                     _result(
                       s.dutyCycle,
-                      '${(result.values['dutyCycle']! * 100).toStringAsFixed(2)} %',
+                      '${_formatBuckResult(result.values['dutyCycle']! * 100, 2)} %',
                       warning: dutyCycleWarning,
                     ),
                     _result(
                       s.switchingPeriod,
-                      '${Units.baseToMicro(1 / input.switchingFrequency).toStringAsFixed(2)} µs',
+                      '${_formatBuckResult(Units.baseToMicro(1 / input.switchingFrequency), 2)} µs',
                       warning: onTimeWarning,
                     ),
                     _result(
@@ -336,7 +339,7 @@ class _BuckScreenState extends State<BuckScreen> {
                     ),
                     _result(
                       s.zeroCurrentTime,
-                      '${Units.baseToMicro(result.values['idleTime']!).toStringAsFixed(2)} µs',
+                      '${_formatBuckResult(Units.baseToMicro(result.values['idleTime']!), 2)} µs',
                     ),
                     const Divider(height: 22),
                     _sectionTitle(s.inductor),
@@ -347,124 +350,124 @@ class _BuckScreenState extends State<BuckScreen> {
                     ),
                     _result(
                       s.inductanceUsed,
-                      '${Units.baseToMicro(result.values['inductanceUsed']!).toStringAsFixed(2)} µH',
+                      '${_formatBuckResult(Units.baseToMicro(result.values['inductanceUsed']!), 2)} µH',
                       warning: inductanceWarning,
                     ),
                     if (result.values['isCcm'] == 0)
                       _result(
                         s.designRippleCurrent,
-                        '${result.values['designRippleCurrent']!.toStringAsFixed(3)} A',
+                        '${_formatBuckResult(result.values['designRippleCurrent']!, 3)} A',
                       ),
                     _result(
                       result.values['isCcm'] == 0
                           ? s.actualCurrentExcursion
                           : s.rippleCurrent,
-                      '${result.values['rippleCurrent']!.toStringAsFixed(3)} A',
+                      '${_formatBuckResult(result.values['rippleCurrent']!, 3)} A',
                     ),
                     _result(
                       s.actualRipplePercent,
-                      '${result.values['ripplePercent']!.toStringAsFixed(2)} %',
+                      '${_formatBuckResult(result.values['ripplePercent']!, 2)} %',
                       warning: actualRippleExceedsTarget,
                     ),
                     _result(
                       s.graphAverageCurrent,
-                      '${result.values['inductorAverageCurrent']!.toStringAsFixed(3)} A',
+                      '${_formatBuckResult(result.values['inductorAverageCurrent']!, 3)} A',
                     ),
                     _result(
                       s.graphRmsCurrent,
-                      '${result.values['inductorRmsCurrent']!.toStringAsFixed(3)} A',
+                      '${_formatBuckResult(result.values['inductorRmsCurrent']!, 3)} A',
                     ),
                     _result(
                       s.peakCurrent,
-                      '${result.values['inductorPeakCurrent']!.toStringAsFixed(3)} A',
+                      '${_formatBuckResult(result.values['inductorPeakCurrent']!, 3)} A',
                     ),
                     _result(
                       s.graphMinimumCurrent,
-                      '${result.values['minimumCurrent']!.toStringAsFixed(3)} A',
+                      '${_formatBuckResult(result.values['minimumCurrent']!, 3)} A',
                     ),
                     _result(
                       s.voltageMinMax,
-                      '${result.values['inductorVoltageMin']!.toStringAsFixed(2)} / ${result.values['inductorVoltageMax']!.toStringAsFixed(2)} V',
+                      '${_formatBuckResult(result.values['inductorVoltageMin']!, 2)} / ${_formatBuckResult(result.values['inductorVoltageMax']!, 2)} V',
                     ),
                     const Divider(height: 22),
                     _sectionTitle(s.mosfet),
                     _result(
                       s.graphAverageCurrent,
-                      '${result.values['mosfetAverageCurrent']!.toStringAsFixed(3)} A',
+                      '${_formatBuckResult(result.values['mosfetAverageCurrent']!, 3)} A',
                     ),
                     _result(
                       s.graphRmsCurrent,
-                      '${result.values['mosfetRmsCurrent']!.toStringAsFixed(3)} A',
+                      '${_formatBuckResult(result.values['mosfetRmsCurrent']!, 3)} A',
                     ),
                     _result(
                       s.peakCurrentGeneric,
-                      '${result.values['mosfetPeakCurrent']!.toStringAsFixed(3)} A',
+                      '${_formatBuckResult(result.values['mosfetPeakCurrent']!, 3)} A',
                     ),
                     _result(
                       s.voltageMinMax,
-                      '${result.values['mosfetVoltageMin']!.toStringAsFixed(2)} / ${result.values['mosfetVoltageMax']!.toStringAsFixed(2)} V',
+                      '${_formatBuckResult(result.values['mosfetVoltageMin']!, 2)} / ${_formatBuckResult(result.values['mosfetVoltageMax']!, 2)} V',
                     ),
                     _result(
                       s.voltageAtZeroCurrent,
-                      '${result.values['mosfetVoltageAtZeroCurrent']!.toStringAsFixed(2)} V',
+                      '${_formatBuckResult(result.values['mosfetVoltageAtZeroCurrent']!, 2)} V',
                     ),
                     const Divider(height: 22),
                     _sectionTitle(s.freewheelDiode),
                     _result(
                       s.graphAverageCurrent,
-                      '${result.values['diodeAverageCurrent']!.toStringAsFixed(3)} A',
+                      '${_formatBuckResult(result.values['diodeAverageCurrent']!, 3)} A',
                     ),
                     _result(
                       s.graphRmsCurrent,
-                      '${result.values['diodeRmsCurrent']!.toStringAsFixed(3)} A',
+                      '${_formatBuckResult(result.values['diodeRmsCurrent']!, 3)} A',
                     ),
                     _result(
                       s.peakCurrentGeneric,
-                      '${result.values['diodePeakCurrent']!.toStringAsFixed(3)} A',
+                      '${_formatBuckResult(result.values['diodePeakCurrent']!, 3)} A',
                     ),
                     _result(
                       s.voltageMinMax,
-                      '${result.values['diodeVoltageMin']!.toStringAsFixed(2)} / ${result.values['diodeVoltageMax']!.toStringAsFixed(2)} V',
+                      '${_formatBuckResult(result.values['diodeVoltageMin']!, 2)} / ${_formatBuckResult(result.values['diodeVoltageMax']!, 2)} V',
                     ),
                     _result(
                       s.voltageAtZeroCurrent,
-                      '${result.values['diodeVoltageAtZeroCurrent']!.toStringAsFixed(2)} V',
+                      '${_formatBuckResult(result.values['diodeVoltageAtZeroCurrent']!, 2)} V',
                     ),
                     const Divider(height: 22),
                     _sectionTitle(s.capacitors),
                     _result(
                       s.inputCapacitorRmsCurrent,
-                      '${result.values['inputCapacitorRmsCurrent']!.toStringAsFixed(3)} A',
+                      '${_formatBuckResult(result.values['inputCapacitorRmsCurrent']!, 3)} A',
                     ),
                     _result(
                       s.inputCapacitorVoltage,
-                      '${result.values['inputCapacitorVoltageMin']!.toStringAsFixed(2)} V',
+                      '${_formatBuckResult(result.values['inputCapacitorVoltageMin']!, 2)} V',
                     ),
                     _result(
                       s.outputCapacitorRmsCurrent,
-                      '${result.values['outputCapacitorRmsCurrent']!.toStringAsFixed(3)} A',
+                      '${_formatBuckResult(result.values['outputCapacitorRmsCurrent']!, 3)} A',
                     ),
                     _result(
                       s.outputCapacitorVoltage,
-                      '${result.values['outputCapacitorVoltageMin']!.toStringAsFixed(2)} V',
+                      '${_formatBuckResult(result.values['outputCapacitorVoltageMin']!, 2)} V',
                     ),
                     const Divider(height: 22),
                     _sectionTitle(s.power),
                     _result(
                       s.outputPower,
-                      '${result.values['outputPower']!.toStringAsFixed(2)} W',
+                      '${_formatBuckResult(result.values['outputPower']!, 2)} W',
                     ),
                     _result(
                       s.diodeLoss,
-                      '${result.values['diodeLosses']!.toStringAsFixed(2)} W',
+                      '${_formatBuckResult(result.values['diodeLosses']!, 2)} W',
                     ),
                     _result(
                       s.inputPower,
-                      '${result.values['inputPower']!.toStringAsFixed(2)} W',
+                      '${_formatBuckResult(result.values['inputPower']!, 2)} W',
                     ),
                     _result(
                       s.inputCurrent,
-                      '${result.values['inputAverageCurrent']!.toStringAsFixed(3)} A',
+                      '${_formatBuckResult(result.values['inputAverageCurrent']!, 3)} A',
                     ),
                   ],
                 )
