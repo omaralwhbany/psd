@@ -12,7 +12,7 @@ Scope: Buck only. This change corrects finite result-label rounding; it does not
 
 ## Direct original-JAR runtime probe
 
-The original `Buck` class was instantiated and executed under OpenJDK 21.0.12.1 with Xvfb. The test changed only the output-voltage and output-current Swing fields to 0.75 V and 1.5 A, and the selected-inductor field to 33 µH. Constructor defaults observed at runtime were Vin(min/max)=7/30 V, Vin slider=0%, load slider=100%, fs=200 kHz, ripple=30%, and Vf=0.5 V.
+The original `Buck` class was instantiated and executed under OpenJDK 21.0.12.1 with Xvfb. The test changed the output-voltage and output-current Swing fields to 0.75 V and 1.5 A, and the selected-inductor field to 33 µH. The original source's `initComponents()` defaults, confirmed in `Buck.class` bytecode and by reading the constructed Swing fields at runtime, are Vin(min/max)=7/30 V, Vout=3.3 V, Iout=2 A, fs=1600 kHz, ripple=50%, selected L=2.2 µH, and Vf=0.7 V; the `WorkingSheet` sliders initialize to Vin=0% and load=100%. The 200 kHz, 30%, and 0.5 V values belong to the current Flutter `BuckInputs.defaults()`, not the original PSD5 constructor. This initial-point mismatch remains documented and is not changed by this formatting fix.
 
 After two calls to `calculate()`:
 
